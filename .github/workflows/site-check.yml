@@ -1,0 +1,22 @@
+# Checks glowcast.in from outside: DNS records, HTTPS, the download file. Run it from Actions → "Site check".
+name: Site check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: DNS
+        run: |
+          echo "== glowcast.in A (want 185.199.108-111.153)"; dig +short glowcast.in A
+          echo "== www.glowcast.in (want jk15338-del.github.io)"; dig +short www.glowcast.in CNAME; dig +short www.glowcast.in
+          echo "== nameservers"; dig +short glowcast.in NS
+      - name: Web
+        run: |
+          for u in http://glowcast.in https://glowcast.in https://www.glowcast.in https://jk15338-del.github.io/glowcast-website/ https://glowcast.in/app/version.json; do
+            echo "== $u"; curl -sS -o /dev/null -m 20 -w "%{http_code} -> %{redirect_url}\n" "$u" || true
+          done
+          echo "== version.json"; curl -sS -m 20 https://glowcast.in/app/version.json || true; echo
+          echo "== APK size"; curl -sSI -m 20 https://glowcast.in/app/GC-Switcher.apk | grep -i -e "^HTTP" -e content-length || true
