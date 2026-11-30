@@ -13,10 +13,13 @@ jobs:
           echo "== glowcast.in A (want 185.199.108-111.153)"; dig +short glowcast.in A
           echo "== www.glowcast.in (want jk15338-del.github.io)"; dig +short www.glowcast.in CNAME; dig +short www.glowcast.in
           echo "== nameservers"; dig +short glowcast.in NS
+          echo "== A at GoDaddy itself (no cache)"; dig +short glowcast.in A @ns43.domaincontrol.com
+          echo "== TTL"; dig +noall +answer glowcast.in A @ns43.domaincontrol.com
       - name: Web
         run: |
           for u in http://glowcast.in https://glowcast.in https://www.glowcast.in https://jk15338-del.github.io/glowcast-website/ https://glowcast.in/app/version.json; do
             echo "== $u"; curl -sS -o /dev/null -m 20 -w "%{http_code} -> %{redirect_url}\n" "$u" || true
           done
+          for ip in 185.199.108.153 3.33.130.190; do echo "== http://glowcast.in via $ip"; curl -sS -o /dev/null -m 20 -w "%{http_code} -> %{redirect_url}\n" --resolve glowcast.in:80:$ip http://glowcast.in/ || true; done
           echo "== version.json"; curl -sS -m 20 https://glowcast.in/app/version.json || true; echo
           echo "== APK size"; curl -sSI -m 20 https://glowcast.in/app/GC-Switcher.apk | grep -i -e "^HTTP" -e content-length || true
