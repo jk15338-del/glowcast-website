@@ -5,65 +5,91 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://cvyabvpjoqporknxicpf.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://cvyabvpjoqporknxicpf.supabase.co; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>GLOW CAST · Admin</title>
 <style>
-  :root { --bg:#f4f5f7; --card:#fff; --line:#e3e5ea; --text:#15171c; --dim:#667085; --gold:#d79a00; --red:#c4302b; --green:#1f8a4c; --blue:#2457c5; }
+  :root { color-scheme: light;
+    --bg:#f3f4f7; --surface:#ffffff; --surface-2:#f7f8fa; --line:#e4e6eb; --text:#191919; --text-2:#5f6673; --text-3:#8a909b;
+    --side:#14161b; --side-text:#c9ccd3; --side-on:#ffffff; --gold:#f5b301; --gold-ink:#1a1400;
+    --s1:#257de0; --s2:#f47230; --s3:#00b894; --s7:#6a4ce2; --neutral:#9aa1ad;
+    --good:#0aac23; --good-ink:#006c10; --crit:#dc3c3d; --warn:#fbb315; --grid:#eceef2; --shadow:0 1px 2px rgba(16,24,40,.06); }
+  :root[data-theme="dark"] { color-scheme: dark;
+    --bg:#0f1013; --surface:#191919; --surface-2:#202124; --line:#2c2e33; --text:#efefef; --text-2:#a3a7af; --text-3:#7d828b;
+    --side:#0b0c0e; --s1:#338ced; --s2:#e76624; --s3:#00a888; --s7:#9887ef; --neutral:#6b717c; --good-ink:#2fc046; --grid:#26282c; --shadow:none; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Telugu",sans-serif; }
-  header { display:flex; align-items:center; gap:12px; padding:10px 18px; background:#15171c; color:#fff; }
-  header b { color:#f5b301; letter-spacing:.08em; }
-  header .sp { flex:1; }
-  header button { background:#2a2d36; color:#fff; border-color:#3a3e4a; }
-  nav { display:flex; gap:4px; padding:8px 18px 0; flex-wrap:wrap; }
-  nav button { border-radius:8px 8px 0 0; border-bottom:none; background:#e9ebf0; }
-  nav button.on { background:var(--card); font-weight:600; }
-  main { padding:0 18px 40px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:14px; }
-  .narrow { max-width:440px; margin:8vh auto; text-align:center; }
-  h2 { margin:0 0 10px; font-size:18px; } h3 { margin:16px 0 8px; font-size:14px; color:var(--dim); text-transform:uppercase; letter-spacing:.04em; }
-  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; color:inherit; }
-  button.main { background:var(--gold); border-color:var(--gold); color:#000; font-weight:600; }
-  button.danger { background:#fdecec; border-color:#f3b8b6; color:var(--red); }
-  button:disabled { opacity:.5; cursor:default; }
-  input, select, textarea { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:inherit; }
-  input.code { font-size:26px; letter-spacing:.3em; text-align:center; width:100%; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; }
-  .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; }
-  .stat .n { font-size:24px; font-weight:700; } .stat .l { color:var(--dim); font-size:12px; }
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--dim); font-weight:600; font-size:12px; }
-  tr.click { cursor:pointer; } tr.click:hover { background:#f7f8fb; }
-  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; background:#eef0f4; }
-  .pill.TRIAL { background:#e7efff; color:var(--blue); } .pill.ACTIVE { background:#e5f5ec; color:var(--green); }
-  .pill.EXPIRED, .pill.SUSPENDED, .pill.failed { background:#fdecec; color:var(--red); } .pill.captured { background:#e5f5ec; color:var(--green); }
-  .muted { color:var(--dim); } .err { color:var(--red); } .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  .mono { font-family:ui-monospace,Menlo,monospace; font-size:12px; }
-  .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; padding:16px; }
-  .modal .card { max-width:420px; width:100%; }
-  .hide { display:none !important; }
-  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#15171c; color:#fff; padding:10px 16px; border-radius:10px; display:none; }
-  img.qr { width:200px; height:200px; background:#fff; }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  button { padding:7px 12px; border-radius:8px; border:1px solid var(--line); background:var(--surface); cursor:pointer; }
+  button:hover { border-color:var(--text-3); } button:disabled { opacity:.5; cursor:default; }
+  button.main { background:var(--gold); border-color:var(--gold); color:var(--gold-ink); font-weight:600; }
+  button.danger { color:var(--crit); border-color:color-mix(in srgb, var(--crit) 40%, var(--line)); }
+  input, select, textarea { padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:var(--surface); }
+  .hide { display:none !important; } .muted { color:var(--text-2); } .err { color:var(--crit); } .mono { font-family:ui-monospace,Menlo,monospace; font-size:12px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  /* layout */
+  .shell { display:grid; grid-template-columns:220px minmax(0,1fr); min-height:100vh; }
+  aside { background:var(--side); color:var(--side-text); padding:18px 12px; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:4px; }
+  aside .brand { padding:4px 10px 18px; color:#fff; } aside .brand b { color:var(--gold); letter-spacing:.08em; } aside .brand span { display:block; font-size:12px; color:var(--side-text); }
+  aside button.nav { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:transparent; border:0; color:var(--side-text); padding:9px 10px; border-radius:8px; }
+  aside button.nav:hover { background:#22252c; } aside button.nav.on { background:#2a2d36; color:var(--side-on); font-weight:600; }
+  aside svg { width:18px; height:18px; flex:none; } aside .grow { flex:1; }
+  aside .me { font-size:12px; padding:8px 10px; overflow-wrap:anywhere; }
+  aside .tools { display:flex; gap:6px; padding:0 6px; flex-wrap:wrap; } aside .tools button { background:#22252c; border-color:#2f333c; color:#fff; font-size:12px; padding:6px 9px; }
+  main { padding:20px 24px 48px; min-width:0; }
+  .top { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; } .top h1 { font-size:20px; margin:0; flex:1; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; box-shadow:var(--shadow); }
+  .card + .card, .grid4 + .card, .card + .grid4, .grid2 + .card, .card + .grid2, .strip + .grid2, .grid4 + .strip { margin-top:14px; }
+  .grid4 > .card, .grid2 > .card { margin-top:0; }
+  .card h2 { font-size:15px; margin:0 0 10px; } .card h3 { font-size:12px; margin:16px 0 8px; color:var(--text-2); text-transform:uppercase; letter-spacing:.05em; }
+  @media (max-width:900px) { .shell { grid-template-columns:1fr; } aside { position:static; height:auto; flex-direction:row; flex-wrap:wrap; align-items:center; padding:8px; }
+    aside .brand { padding:4px 8px; } aside .brand span, aside .grow { display:none; } aside button.nav { width:auto; padding:7px 9px; } aside button.nav span { display:none; } aside .me { display:none; } main { padding:14px; } }
+  /* filter bar */
+  .filters { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px; box-shadow:var(--shadow); }
+  .chip { border-radius:999px; padding:5px 12px; font-size:13px; background:var(--surface-2); }
+  .chip.on { background:var(--text); color:var(--surface); border-color:var(--text); }
+  .filters .sep { width:1px; height:24px; background:var(--line); }
+  .filters .range { margin-left:auto; font-weight:600; font-size:13px; }
+  .pop { position:relative; } .pop .menu { position:absolute; top:calc(100% + 6px); left:0; z-index:5; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:12px; box-shadow:0 8px 24px rgba(0,0,0,.14); min-width:260px; }
+  .pop .menu label { display:block; font-size:12px; color:var(--text-2); margin:8px 0 4px; }
+  .switch { display:inline-flex; gap:6px; align-items:center; font-size:13px; color:var(--text-2); cursor:pointer; }
+  /* KPI */
+  .grid4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; } .grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  @media (max-width:1100px) { .grid4 { grid-template-columns:repeat(2,minmax(0,1fr)); } .grid2 { grid-template-columns:1fr; } }
+  .kpi .l { color:var(--text-2); font-size:13px; } .kpi .n { font-size:28px; font-weight:700; margin:4px 0 2px; letter-spacing:-.01em; } .kpi .d { font-size:12px; color:var(--text-2); }
+  .delta.up { color:var(--good-ink); } .delta.down { color:var(--crit); }
+  .strip { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin-top:12px; } @media (max-width:1100px) { .strip { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  .mini { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 12px; } .mini .n { font-size:18px; font-weight:700; } .mini .l { font-size:12px; color:var(--text-2); }
+  a.mini { color:inherit; text-decoration:none; cursor:pointer; } a.mini:hover { border-color:var(--text-3); }
+  /* charts */
+  .chart { position:relative; } .chart svg { display:block; width:100%; height:auto; overflow:visible; }
+  .chart text { fill:var(--text-2); font-size:11px; }
+  .tip { position:absolute; pointer-events:none; background:var(--text); color:var(--surface); font-size:12px; padding:6px 9px; border-radius:8px; white-space:nowrap; transform:translate(-50%,-110%); display:none; z-index:3; }
+  .bars .b { display:grid; grid-template-columns:110px minmax(0,1fr) 54px; gap:10px; align-items:center; margin:7px 0; font-size:13px; }
+  .bars .track { height:12px; background:var(--surface-2); border-radius:4px; overflow:hidden; } .bars .fill { height:100%; border-radius:4px; }
+  .legend-dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  /* tables */
+  table { width:100%; border-collapse:collapse; font-size:13px; } th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--text-2); font-weight:600; font-size:12px; background:var(--surface-2); position:sticky; top:0; } td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.click { cursor:pointer; } tr.click:hover td { background:var(--surface-2); } tfoot td { font-weight:700; }
+  .tablewrap { overflow:auto; max-height:70vh; border:1px solid var(--line); border-radius:10px; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; background:var(--surface-2); border:1px solid var(--line); white-space:nowrap; }
+  .pill.trial { color:var(--s1); } .pill.paid, .pill.captured { color:var(--good-ink); } .pill.expired, .pill.suspended, .pill.failed { color:var(--crit); } .pill.test { color:var(--text-3); border-style:dashed; }
+  .todo li { margin:6px 0; } .todo a { color:var(--s1); cursor:pointer; text-decoration:none; } .todo ul { padding-left:18px; margin:4px 0 10px; }
+  .narrow { max-width:440px; margin:10vh auto; text-align:center; }
+  input.code { font-size:26px; letter-spacing:.3em; text-align:center; width:100%; } img.qr { width:200px; height:200px; background:#fff; border-radius:8px; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; padding:16px; z-index:10; } .modal .card { max-width:440px; width:100%; }
+  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--text); color:var(--surface); padding:10px 16px; border-radius:10px; display:none; z-index:11; }
+  .contact a { display:inline-flex; gap:6px; align-items:center; padding:6px 12px; border-radius:8px; border:1px solid var(--line); text-decoration:none; color:inherit; margin-right:6px; }
 </style>
 </head>
 <body>
-<header>
-  <b>GLOW CAST</b><span>Admin</span><span class="sp"></span>
-  <span id="who" class="muted"></span>
-  <button id="langBtn">తెలుగు / EN</button>
-  <button id="outBtn" class="hide" data-t="Sign out|సైన్ అవుట్"></button>
-</header>
-
-<!-- sign in -->
+<!-- sign in, Authenticator, not an admin -->
 <section id="vLogin" class="card narrow hide">
-  <h2 data-t="Admin sign-in|అడ్మిన్ సైన్ ఇన్"></h2>
+  <h2 data-t="GLOW CAST admin sign-in|GLOW CAST అడ్మిన్ సైన్ ఇన్"></h2>
   <p class="muted" data-t="Only GLOW CAST admins. Google, then your Authenticator code.|GLOW CAST అడ్మిన్‌లకు మాత్రమే. ముందు Google, తర్వాత Authenticator కోడ్."></p>
   <button id="googleBtn" class="main" data-t="Sign in with Google|Google తో సైన్ ఇన్"></button>
   <p id="loginErr" class="err"></p>
 </section>
-
-<!-- Authenticator -->
 <section id="vMfa" class="card narrow hide">
   <h2 data-t="Authenticator code|Authenticator కోడ్"></h2>
   <div id="enroll" class="hide">
@@ -76,24 +102,31 @@
   <p><button id="mfaBtn" class="main" data-t="Verify|ధృవీకరించు"></button></p>
   <p id="mfaErr" class="err"></p>
 </section>
-
-<!-- not an admin -->
 <section id="vNo" class="card narrow hide">
   <h2 data-t="Not an admin|అడ్మిన్ కాదు"></h2>
   <p data-t="This Google account is not a GLOW CAST admin. Sign out and use the admin account.|ఈ Google అకౌంట్ GLOW CAST అడ్మిన్ కాదు. సైన్ అవుట్ చేసి అడ్మిన్ అకౌంట్‌తో రండి."></p>
   <p class="mono" id="noEmail"></p>
+  <button class="outBtn" data-t="Sign out|సైన్ అవుట్"></button>
 </section>
 
 <!-- the panel -->
-<div id="vApp" class="hide">
-  <nav>
-    <button data-tab="overview" data-t="Overview|ఓవర్‌వ్యూ"></button>
-    <button data-tab="churches" data-t="Churches|చర్చిలు"></button>
-    <button data-tab="payments" data-t="Payments|చెల్లింపులు"></button>
-    <button data-tab="audit" data-t="Admin log|అడ్మిన్ లాగ్"></button>
-    <button data-tab="settings" data-t="Settings|సెట్టింగ్స్"></button>
-  </nav>
-  <main id="body"></main>
+<div id="vApp" class="shell hide">
+  <aside>
+    <div class="brand"><b>GLOW CAST</b><span>Admin</span></div>
+    <button class="nav" data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h8V3H3zM13 21h8V11h-8zM13 3v6h8V3zM3 21h8v-6H3z"/></svg><span data-t="Overview|ఓవర్‌వ్యూ"></span></button>
+    <button class="nav" data-tab="churches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6M9 5h6M5 22V12l7-4 7 4v10M9 22v-5h6v5"/></svg><span data-t="Churches|చర్చిలు"></span></button>
+    <button class="nav" data-tab="payments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span data-t="Payments|చెల్లింపులు"></span></button>
+    <button class="nav" data-tab="audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6l1 2h3v15H5V6h3zM9 11h6M9 15h6"/></svg><span data-t="Admin log|అడ్మిన్ లాగ్"></span></button>
+    <button class="nav" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-t="Settings|సెట్టింగ్స్"></span></button>
+    <div class="grow"></div>
+    <div class="me" id="who"></div>
+    <div class="tools"><button id="langBtn">తెలుగు / EN</button><button id="themeBtn">◐</button><button class="outBtn" data-t="Sign out|సైన్ అవుట్"></button></div>
+  </aside>
+  <main>
+    <div class="top"><h1 id="title"></h1></div>
+    <div id="filters" class="filters hide"></div>
+    <div id="body"></div>
+  </main>
 </div>
 
 <div id="modal" class="modal"><div class="card">
@@ -104,7 +137,6 @@
   <div class="row"><button id="mNo" data-t="Cancel|రద్దు"></button><button id="mYes" class="main" data-t="Save|సేవ్"></button></div>
 </div></div>
 <div id="toast"></div>
-
 <script>
 (function () {
   "use strict";
@@ -113,21 +145,95 @@
   var PANEL = location.origin + "/admin/";
   var IDLE_MS = 30 * 60 * 1000;                                       // signed out after 30 minutes without use
   var $ = function (id) { return document.getElementById(id); };
-  var lang = "te", role = null, tab = "overview", lastUse = Date.now();
-  try { lang = localStorage.getItem("gc_admin_lang") || "te"; } catch (e) {}
+  var store = { get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
+                set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  var lang = store.get("gc_admin_lang", "te"), role = null, tab = "overview", lastUse = Date.now();
+  document.documentElement.dataset.theme = store.get("gc_admin_theme", "light");
 
   // ---------- words
   function T(s) { var p = s.split("|"); return lang === "te" && p[1] ? p[1] : p[0]; }
-  function paint() { document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = T(el.dataset.t); }); $("mReason").placeholder = T("Why? (saved in the admin log)|ఎందుకు? (అడ్మిన్ లాగ్‌లో సేవ్ అవుతుంది)"); }
-  $("langBtn").onclick = function () { lang = lang === "te" ? "en" : "te"; try { localStorage.setItem("gc_admin_lang", lang); } catch (e) {} paint(); if (role) show(tab); };
+  function paint() { document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = T(el.dataset.t); });
+    $("mReason").placeholder = T("Why? (saved in the admin log)|ఎందుకు? (అడ్మిన్ లాగ్‌లో సేవ్ అవుతుంది)"); document.documentElement.lang = lang; }
+  $("langBtn").onclick = function () { lang = lang === "te" ? "en" : "te"; store.set("gc_admin_lang", lang); paint(); if (role) show(tab); };
+  $("themeBtn").onclick = function () { var d = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = d; store.set("gc_admin_theme", d); if (role) show(tab); };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var toastT = 0;
   function toast(s) { var t = $("toast"); t.textContent = s; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(function () { t.style.display = "none"; }, 3000); }
   function view(id) { ["vLogin", "vMfa", "vNo", "vApp"].forEach(function (v) { $(v).classList.toggle("hide", v !== id); }); }
-  function when(s) { if (!s) return "—"; var d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
-  function day(s) { if (!s) return "—"; var d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" }); }
+  var IST = "Asia/Kolkata";
+  function when(s) { if (!s) return "—"; var d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleString("en-IN", { timeZone: IST, day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
+  function day(s) { if (!s) return "—"; var d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleDateString("en-IN", { timeZone: IST, day: "2-digit", month: "short", year: "numeric" }); }
+  function rupees(m) { return "₹" + (Number(m || 0) / 100).toLocaleString("en-IN", { maximumFractionDigits: 0 }); }
   function money(m, cur) { return (cur === "INR" || !cur ? "₹" : cur + " ") + (Number(m || 0) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 }); }
-  function pill(s) { return '<span class="pill ' + esc(s) + '">' + esc(s) + "</span>"; }
+  function pill(cls, text) { return '<span class="pill ' + esc(cls) + '">' + esc(text) + "</span>"; }
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+  var STATE = { trial: "Trial|ట్రయల్", paid: "Paid|పెయిడ్", expired: "Expired|గడువు తీరింది", suspended: "Suspended|ఆపినది", starter: "Starter|స్టార్టర్" };
+
+  // ---------- dates (India time): every range is [from, to) as ISO with +05:30
+  function istParts(d) { var p = new Intl.DateTimeFormat("en-CA", { timeZone: IST, year: "numeric", month: "2-digit", day: "2-digit" }).format(d).split("-"); return { y: +p[0], m: +p[1], d: +p[2] }; }
+  function iso(y, m, d) { var dt = new Date(Date.UTC(y, m - 1, d)); return dt.toISOString().slice(0, 10) + "T00:00:00+05:30"; }
+  function addDays(isoStr, n) { var dt = new Date(isoStr.slice(0, 10) + "T00:00:00Z"); dt.setUTCDate(dt.getUTCDate() + n); return dt.toISOString().slice(0, 10) + "T00:00:00+05:30"; }
+  var MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var MONTHS_TE = ["జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జూలై", "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్", "నవంబర్", "డిసెంబర్"];
+  function monthName(m) { return (lang === "te" ? MONTHS_TE : MONTHS_EN)[m - 1]; }
+  function rangeFor(kind, a, b) {
+    var t = istParts(new Date()), today = iso(t.y, t.m, t.d);
+    switch (kind) {
+      case "today": return { from: today, to: addDays(today, 1), label: T("Today|ఈరోజు") };
+      case "yesterday": return { from: addDays(today, -1), to: today, label: T("Yesterday|నిన్న") };
+      case "week": { var dow = (new Date(today.slice(0, 10) + "T00:00:00Z").getUTCDay() + 6) % 7; var f = addDays(today, -dow); return { from: f, to: addDays(f, 7), label: T("This week|ఈ వారం") }; }
+      case "month": return monthRange(t.y, t.m, T("This month|ఈ నెల"));
+      case "lastmonth": { var y = t.m === 1 ? t.y - 1 : t.y, m = t.m === 1 ? 12 : t.m - 1; return monthRange(y, m, T("Last month|గత నెల")); }
+      case "year": return { from: iso(t.y, 1, 1), to: iso(t.y + 1, 1, 1), label: T("This year|ఈ సంవత్సరం") + " " + t.y };
+      case "pickmonth": return monthRange(a, b);
+      case "pickyear": return { from: iso(a, 1, 1), to: iso(a + 1, 1, 1), label: String(a) };
+      case "fy": return { from: iso(a, 4, 1), to: iso(a + 1, 4, 1), label: "FY " + a + "–" + String(a + 1).slice(2) };
+      case "custom": return { from: a + "T00:00:00+05:30", to: addDays(b + "T00:00:00+05:30", 1), label: day(a + "T00:00:00+05:30") + " → " + day(b + "T00:00:00+05:30") };
+      default: return { from: "2026-01-01T00:00:00+05:30", to: addDays(today, 1), label: T("All time|మొత్తం") };
+    }
+  }
+  function monthRange(y, m, label) { var ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1; return { from: iso(y, m, 1), to: iso(ny, nm, 1), label: label ? label + " (" + monthName(m) + " " + y + ")" : monthName(m) + " " + y }; }
+  var R; try { R = JSON.parse(store.get("gc_admin_range", "null")); } catch (e) { R = null; }
+  if (!R || !R.kind) R = { kind: "month" };
+  var testOn = store.get("gc_admin_test", "0") === "1";
+  function range() { return rangeFor(R.kind, R.a, R.b); }
+  function setRange(r) { R = r; store.set("gc_admin_range", JSON.stringify(r)); show(tab); }
+
+  function filterBar() {
+    var F = $("filters"), t = istParts(new Date()), cur = range();
+    var years = []; for (var y = t.y; y >= 2026; y--) years.push(y);
+    var chips = [["today", "Today|ఈరోజు"], ["yesterday", "Yesterday|నిన్న"], ["week", "This week|ఈ వారం"], ["month", "This month|ఈ నెల"],
+                 ["lastmonth", "Last month|గత నెల"], ["year", "This year|ఈ సంవత్సరం"], ["all", "All time|మొత్తం"]];
+    var fyNow = t.m >= 4 ? t.y : t.y - 1, fys = []; for (var f = fyNow; f >= 2026; f--) fys.push(f);
+    F.innerHTML = chips.map(function (c) { return '<button class="chip' + (R.kind === c[0] ? " on" : "") + '" data-k="' + c[0] + '">' + T(c[1]) + "</button>"; }).join("") +
+      '<span class="sep"></span><div class="pop"><button class="chip' + (/pick|fy|custom/.test(R.kind) ? " on" : "") + '" id="moreBtn">📅 ' + T("Pick dates…|తేదీలు ఎంచుకో…") + '</button><div class="menu hide" id="moreMenu">' +
+      "<label>" + T("Month|నెల") + '</label><div class="row"><select id="pmM">' + MONTHS_EN.map(function (_, i) { return '<option value="' + (i + 1) + '"' + (i + 1 === t.m ? " selected" : "") + ">" + monthName(i + 1) + "</option>"; }).join("") +
+      '</select><select id="pmY">' + years.map(function (y) { return "<option>" + y + "</option>"; }).join("") + '</select><button id="pmGo">' + T("Show|చూపు") + "</button></div>" +
+      "<label>" + T("Whole year|సంవత్సరం మొత్తం") + '</label><div class="row"><select id="pyY">' + years.map(function (y) { return "<option>" + y + "</option>"; }).join("") + '</select><button id="pyGo">' + T("Show|చూపు") + "</button></div>" +
+      "<label>" + T("Financial year (April–March)|ఆర్థిక సంవత్సరం (ఏప్రిల్–మార్చి)") + '</label><div class="row"><select id="fyY">' + fys.map(function (y) { return '<option value="' + y + '">FY ' + y + "–" + String(y + 1).slice(2) + "</option>"; }).join("") + '</select><button id="fyGo">' + T("Show|చూపు") + "</button></div>" +
+      "<label>" + T("From date → to date|ఈ తేదీ నుంచి → ఈ తేదీ వరకు") + '</label><div class="row"><input type="date" id="cA"> <input type="date" id="cB"> <button id="cGo" class="main">' + T("Apply|వర్తింపు") + "</button></div></div></div>" +
+      '<label class="switch"><input type="checkbox" id="testSw"' + (testOn ? " checked" : "") + "> " + T("Include test payments|టెస్ట్ చెల్లింపులు కూడా") + "</label>" +
+      '<span class="range">' + esc(cur.label) + "</span>";
+    F.querySelectorAll("[data-k]").forEach(function (b) { b.onclick = function () { setRange({ kind: b.dataset.k }); }; });
+    $("moreBtn").onclick = function (e) { e.stopPropagation(); $("moreMenu").classList.toggle("hide"); };
+    $("moreMenu").onclick = function (e) { e.stopPropagation(); };
+    document.addEventListener("click", function () { var m = $("moreMenu"); if (m) m.classList.add("hide"); }, { once: true });
+    $("pmGo").onclick = function () { setRange({ kind: "pickmonth", a: +$("pmY").value, b: +$("pmM").value }); };
+    $("pyGo").onclick = function () { setRange({ kind: "pickyear", a: +$("pyY").value }); };
+    $("fyGo").onclick = function () { setRange({ kind: "fy", a: +$("fyY").value }); };
+    var cr = range(); $("cA").value = cr.from.slice(0, 10); $("cB").value = addDays(cr.to, -1).slice(0, 10);
+    $("cGo").onclick = function () { var a = $("cA").value, b = $("cB").value; if (!a || !b || b < a) { toast(T("Pick both dates, the second not before the first|రెండు తేదీలూ ఎంచుకోండి, రెండోది మొదటిదానికంటే ముందు కాకూడదు")); return; } setRange({ kind: "custom", a: a, b: b }); };
+    $("testSw").onchange = function () { testOn = this.checked; store.set("gc_admin_test", testOn ? "1" : "0"); show(tab); };
+  }
+
+  // ---------- CSV (opens in Excel; UTF-8 with BOM so Telugu names stay right)
+  function csv(name, head, rows) {
+    var q = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var text = "﻿" + [head].concat(rows).map(function (r) { return r.map(q).join(","); }).join("\r\n");
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+    a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function fileDate() { var r = range(); return r.from.slice(0, 10) + "_" + addDays(r.to, -1).slice(0, 10); }
 
   // ---------- session (this tab only)
   var S = null;
@@ -214,10 +320,12 @@
   };
   $("mfaCode").addEventListener("keydown", function (e) { if (e.key === "Enter") $("mfaBtn").onclick(); });
 
+
   // ---------- start
+  function signOut() { var done = function () { clear(); location.replace(PANEL); }; if (S) auth("/logout?scope=local", {}).then(done, done); else done(); }
+  document.querySelectorAll(".outBtn").forEach(function (b) { b.onclick = signOut; });
   function start() {
     load(); paint();
-    $("outBtn").classList.toggle("hide", !S); $("who").textContent = S && S.email || "";
     if (!S) { view("vLogin"); return; }
     api({ action: "me" }).then(function (r) {
       $("who").textContent = (r.email || S.email || "") + " · " + r.role;
@@ -228,63 +336,163 @@
       failed(e);
     });
   }
-  $("outBtn").onclick = function () { var done = function () { clear(); location.replace(PANEL); };
-    if (S) auth("/logout?scope=local", {}).then(done, done); else done(); };
-  setInterval(function () { if (S && Date.now() - lastUse > IDLE_MS) $("outBtn").onclick(); }, 30000);
+  setInterval(function () { if (S && Date.now() - lastUse > IDLE_MS) signOut(); }, 30000);
   ["click", "keydown"].forEach(function (k) { document.addEventListener(k, function () { lastUse = Date.now(); }); });
 
-  // ---------- tabs
-  document.querySelectorAll("nav button").forEach(function (b) { b.onclick = function () { show(b.dataset.tab); }; });
+  // ---------- pages
+  var TITLES = { overview: "Overview|ఓవర్‌వ్యూ", churches: "Churches|చర్చిలు", payments: "Payments|చెల్లింపులు", audit: "Admin log|అడ్మిన్ లాగ్", settings: "Settings|సెట్టింగ్స్" };
+  document.querySelectorAll("aside button.nav").forEach(function (b) { b.onclick = function () { show(b.dataset.tab); }; });
   function show(t) {
-    tab = t; document.querySelectorAll("nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === t); });
+    tab = t;
+    document.querySelectorAll("aside button.nav").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === t); });
+    $("title").textContent = T(TITLES[t]);
+    var withDates = t !== "settings";
+    $("filters").classList.toggle("hide", !withDates); if (withDates) filterBar();
     var B = $("body"); B.innerHTML = '<div class="card muted">' + T("Loading…|లోడ్ అవుతోంది…") + "</div>";
     ({ overview: overview, churches: churches, payments: payments, audit: audit, settings: settings })[t](B);
   }
 
+  // ---------- charts (SVG, one measure per chart, hover tooltips)
+  function niceMax(v) { if (v <= 0) return 1; var p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+  function bucketLabel(t, bucket, short) { var d = new Date(t); if (bucket === "month") return monthName(+d.toLocaleString("en-US", { timeZone: IST, month: "numeric" })) + (short ? "" : " " + d.toLocaleString("en-US", { timeZone: IST, year: "numeric" }));
+    return d.toLocaleDateString("en-IN", { timeZone: IST, day: "numeric", month: "short" }); }
+  function chart(el, series, key, fmt, kind, color, bucket, ints) {
+    var W = 640, H = 220, L = 52, Rm = 10, Tp = 10, Bm = 26, n = series.length;
+    var top0 = Math.max.apply(null, series.map(function (s) { return +s[key]; }).concat([0]));
+    var max = ints ? Math.max(4, Math.ceil(top0 / 4) * 4) : niceMax(top0);   // counts: whole-number ticks
+    var x = function (i) { return L + (W - L - Rm) * (n <= 1 ? 0.5 : (kind === "bar" ? (i + 0.5) / n : i / (n - 1))); };
+    var y = function (v) { return Tp + (H - Tp - Bm) * (1 - v / max); };
+    var s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img">';
+    for (var g = 0; g <= 4; g++) { var gv = max * g / 4; s += '<line x1="' + L + '" x2="' + (W - Rm) + '" y1="' + y(gv) + '" y2="' + y(gv) + '" stroke="' + css("--grid") + '"/><text x="' + (L - 6) + '" y="' + (y(gv) + 4) + '" text-anchor="end">' + esc(fmt(gv, true)) + "</text>"; }
+    var every = Math.max(1, Math.ceil(n / 8));
+    series.forEach(function (p, i) { if (i % every === 0 || i === n - 1) s += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(bucketLabel(p.t, bucket, true)) + "</text>"; });
+    if (kind === "bar") {
+      var bw = Math.max(2, Math.min(28, (W - L - Rm) / n - 2));
+      series.forEach(function (p, i) { var v = +p[key], top = y(v), h = Math.max(0, y(0) - top);
+        if (h > 0) { var r = Math.min(4, h, bw / 2), x0 = x(i) - bw / 2;
+          s += '<path d="M' + x0 + "," + y(0) + "V" + (top + r) + "Q" + x0 + "," + top + " " + (x0 + r) + "," + top + "H" + (x0 + bw - r) + "Q" + (x0 + bw) + "," + top + " " + (x0 + bw) + "," + (top + r) + "V" + y(0) + 'Z" fill="' + color + '"/>'; }
+        s += '<rect x="' + (x(i) - (W - L - Rm) / n / 2) + '" y="' + Tp + '" width="' + ((W - L - Rm) / n) + '" height="' + (H - Tp - Bm) + '" fill="transparent" data-i="' + i + '"/>'; });
+    } else {
+      s += '<polyline fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" points="' + series.map(function (p, i) { return x(i) + "," + y(+p[key]); }).join(" ") + '"/>';
+      s += '<line id="xh" x1="0" x2="0" y1="' + Tp + '" y2="' + (H - Bm) + '" stroke="' + css("--text-3") + '" stroke-dasharray="3 3" visibility="hidden"/><circle id="xd" r="5" fill="' + color + '" stroke="' + css("--surface") + '" stroke-width="2" visibility="hidden"/>';
+      series.forEach(function (p, i) { s += '<rect x="' + (x(i) - (W - L - Rm) / Math.max(1, n - 1) / 2) + '" y="' + Tp + '" width="' + ((W - L - Rm) / Math.max(1, n - 1)) + '" height="' + (H - Tp - Bm) + '" fill="transparent" data-i="' + i + '"/>'; });
+    }
+    s += '<line x1="' + L + '" x2="' + (W - Rm) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="' + css("--text-3") + '"/></svg><div class="tip"></div>';
+    el.innerHTML = s;
+    var svg = el.querySelector("svg"), tip = el.querySelector(".tip");
+    el.querySelectorAll("rect[data-i]").forEach(function (r) {
+      r.addEventListener("mouseenter", function () { var i = +r.dataset.i, p = series[i], sx = svg.getBoundingClientRect().width / W;
+        tip.innerHTML = "<b>" + esc(bucketLabel(p.t, bucket)) + "</b><br>" + esc(fmt(+p[key])); tip.style.display = "block";
+        tip.style.left = x(i) * sx + "px"; tip.style.top = y(+p[key]) * sx + "px";
+        if (kind === "line") { var xh = svg.querySelector("#xh"), xd = svg.querySelector("#xd"); xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
+          xd.setAttribute("cx", x(i)); xd.setAttribute("cy", y(+p[key])); xd.setAttribute("visibility", "visible"); } });
+      r.addEventListener("mouseleave", function () { tip.style.display = "none"; var xh = svg.querySelector("#xh"); if (xh) { xh.setAttribute("visibility", "hidden"); svg.querySelector("#xd").setAttribute("visibility", "hidden"); } });
+    });
+  }
+  // plan colours follow the plan, never its rank
+  function planColor(p) { return { PRO: css("--s1"), PLUS: css("--s2"), TRIAL: css("--s3"), ENTERPRISE: css("--s7"), SUSPENDED: css("--crit") }[p] || css("--neutral"); }
+  var PLAN_NAME = { PRO: "Professional|ప్రొఫెషనల్", PLUS: "Plus|ప్లస్", TRIAL: "On trial|ట్రయల్‌లో", STARTER: "Starter (free)|స్టార్టర్ (ఉచితం)", ENTERPRISE: "Enterprise|ఎంటర్‌ప్రైజ్", SUSPENDED: "Suspended|ఆపినవి" };
+
+  function delta(now, before, pct) {
+    if (!before) return now ? '<span class="delta up">▲ ' + T("new|కొత్త") + "</span>" : '<span class="muted">—</span>';
+    var d = Math.round((now - before) / before * 100), up = d >= 0;
+    return '<span class="delta ' + (up ? "up" : "down") + '">' + (up ? "▲ " : "▼ ") + Math.abs(d) + "%</span>" + (pct ? "" : "");
+  }
   function overview(B) {
-    api({ action: "overview" }).then(function (o) {
-      var s = [["churches", "Churches|చర్చిలు"], ["new_7d", "New in 7 days|7 రోజుల్లో కొత్తవి"], ["trial", "On trial|ట్రయల్‌లో"],
-               ["paid", "Paying|చెల్లిస్తున్నవి"], ["trial_ending_7d", "Trials ending in 7 days|7 రోజుల్లో ముగిసే ట్రయల్స్"],
-               ["paid_ending_7d", "Plans ending in 7 days|7 రోజుల్లో ముగిసే ప్లాన్‌లు"], ["suspended", "Suspended|ఆపినవి"],
-               ["directors", "Director tablets|డైరెక్టర్ టాబ్లెట్లు"], ["payments_today", "Payments today|ఈరోజు చెల్లింపులు"],
-               ["payments_failed_7d", "Failed payments (7 days)|ఫెయిల్ అయిన చెల్లింపులు (7 రోజులు)"],
-               ["review_queue", "Payments to review|రివ్యూ చేయాల్సిన చెల్లింపులు"], ["otp_month", "WhatsApp codes this month|ఈ నెల WhatsApp కోడ్‌లు"]];
-      B.innerHTML = '<div class="card"><h2>' + T("Overview|ఓవర్‌వ్యూ") + '</h2><div class="grid">' +
-        '<div class="stat"><div class="n">' + money(o.revenue_month_minor) + '</div><div class="l">' + T("Received this month|ఈ నెల వచ్చింది") + "</div></div>" +
-        s.map(function (x) { return '<div class="stat"><div class="n">' + esc(o[x[0]]) + '</div><div class="l">' + T(x[1]) + "</div></div>"; }).join("") +
-        '</div><p class="muted">' + T("WhatsApp codes: about ₹0.14 each.|WhatsApp కోడ్: ఒక్కోదానికి సుమారు ₹0.14.") + " · OTP " +
-        (o.otp_required ? T("on|ఆన్") : T("off|ఆఫ్")) + " · " + when(o.at) + "</p></div>";
+    var r0 = range();
+    api({ action: "report", from: r0.from, to: r0.to, test: testOn }).then(function (o) {
+      var a = o.now, b = o.before, conv = a.trials ? Math.round(a.trials_paid / a.trials * 100) : null, convB = b.trials ? Math.round(b.trials_paid / b.trials * 100) : null;
+      var vs = T("vs the same length before|ముందు అంతే కాలంతో పోలిస్తే");
+      var kpi = function (l, n, d) { return '<div class="card kpi"><div class="l">' + l + '</div><div class="n">' + n + '</div><div class="d">' + d + "</div></div>"; };
+      var td = o.todo;
+      var list = function (arr, f) { return arr.length ? "<ul>" + arr.map(f).join("") + "</ul>" : '<p class="muted">—</p>'; };
+      B.innerHTML =
+        (testOn ? '<div class="card" style="border-color:var(--warn)">⚠ ' + T("Test (sandbox) payments are included in these numbers.|ఈ సంఖ్యల్లో టెస్ట్ (sandbox) చెల్లింపులు కూడా కలిశాయి.") + "</div><div style='height:14px'></div>" : "") +
+        '<div class="grid4">' +
+        kpi(T("Revenue|ఆదాయం"), rupees(a.revenue_minor), delta(+a.revenue_minor, +b.revenue_minor) + " " + vs + " (" + rupees(b.revenue_minor) + ")") +
+        kpi(T("New churches|కొత్త చర్చిలు"), a.new_churches, delta(a.new_churches, b.new_churches) + " " + vs + " (" + b.new_churches + ")") +
+        kpi(T("Trials started|మొదలైన ట్రయల్స్"), a.trials, delta(a.trials, b.trials) + " " + vs + " (" + b.trials + ")") +
+        kpi(T("Trial → paid|ట్రయల్ → పెయిడ్"), conv == null ? "—" : conv + "%", (convB == null ? "" : T("before|ముందు") + " " + convB + "% · ") + a.trials_paid + " / " + a.trials + " " + T("paid|చెల్లించారు")) +
+        "</div>" +
+        '<div class="strip">' +
+        mini(T("Paying now|ఇప్పుడు చెల్లిస్తున్నవి"), o.paying_now, "paid") + mini(T("On trial now|ఇప్పుడు ట్రయల్‌లో"), o.trial_now, "trial") +
+        mini(T("All churches|మొత్తం చర్చిలు"), o.churches_total, "") + mini(T("Suspended|ఆపినవి"), o.suspended, "suspended") +
+        mini(T("Payments (in range)|చెల్లింపులు (ఈ కాలంలో)"), a.payments + (a.failed ? " · <span class='err'>" + a.failed + " " + T("failed|ఫెయిల్") + "</span>" : ""), "pay") +
+        mini(T("WhatsApp codes|WhatsApp కోడ్‌లు"), a.otp + " · ~₹" + Math.round(a.otp * 0.14), "") + "</div>" +
+        '<div class="grid2" style="margin-top:14px"><div class="card"><h2>' + T("Revenue|ఆదాయం") + ' <span class="muted" style="font-weight:400">· ' + (o.bucket === "day" ? T("per day|రోజుకి") : T("per month|నెలకి")) + '</span></h2><div class="chart" id="cRev"></div></div>' +
+        '<div class="card"><h2>' + T("New churches|కొత్త చర్చిలు") + ' <span class="muted" style="font-weight:400">· ' + (o.bucket === "day" ? T("per day|రోజుకి") : T("per month|నెలకి")) + '</span></h2><div class="chart" id="cNew"></div></div></div>' +
+        '<div class="grid2" style="margin-top:14px"><div class="card"><h2>' + T("Churches by plan (now)|ప్లాన్ వారీ చర్చిలు (ఇప్పుడు)") + '</h2><div class="bars" id="mix"></div></div>' +
+        '<div class="card todo"><h2>' + T("To do|చేయాల్సినవి") + "</h2>" +
+          "<h3>" + T("Trials ending in 7 days|7 రోజుల్లో ముగిసే ట్రయల్స్") + " (" + td.trials_ending.length + ")</h3>" + list(td.trials_ending, function (c) { return '<li><a data-c="' + esc(c.id) + '">' + esc(c.name) + "</a> · " + day(c.ends) + "</li>"; }) +
+          "<h3>" + T("Plans ending in 7 days|7 రోజుల్లో ముగిసే ప్లాన్‌లు") + " (" + td.plans_ending.length + ")</h3>" + list(td.plans_ending, function (c) { return '<li><a data-c="' + esc(c.id) + '">' + esc(c.name) + "</a> · " + esc(c.plan) + " · " + day(c.ends) + "</li>"; }) +
+          "<h3>" + T("Failed payments (in range)|ఫెయిల్ అయిన చెల్లింపులు (ఈ కాలంలో)") + " (" + td.failed.length + ")</h3>" + list(td.failed, function (c) { return '<li><a data-c="' + esc(c.id) + '">' + esc(c.name) + "</a> · " + rupees(c.amount_minor) + " · " + when(c.at) + (c.failure ? ' <span class="muted">' + esc(c.failure) + "</span>" : "") + "</li>"; }) +
+          '<p>' + T("Payments to review|రివ్యూ చేయాల్సిన చెల్లింపులు") + ": <b>" + td.review + "</b> · " + '<a id="inact">' + T("Tablet not opened in 30 days|30 రోజులుగా టాబ్లెట్ తెరవనివి") + ": <b>" + td.inactive_30d + "</b></a></p></div></div>" +
+        (o.by_item.length ? '<div class="card" style="margin-top:14px"><h2>' + T("Revenue by plan|ప్లాన్ వారీ ఆదాయం") + '</h2><table><tr><th>' + T("Plan|ప్లాన్") + "</th><th>" + T("Billing|బిల్లింగ్") + '</th><th class="num">' + T("Payments|చెల్లింపులు") + '</th><th class="num">' + T("Revenue|ఆదాయం") + "</th></tr>" +
+          o.by_item.map(function (x) { return "<tr><td>" + esc(x.item) + "</td><td>" + (x.interval === "year" ? T("Yearly|సంవత్సరానికి") : T("Monthly|నెలకి")) + '</td><td class="num">' + x.payments + '</td><td class="num">' + rupees(x.revenue_minor) + "</td></tr>"; }).join("") + "</table></div>" : "") +
+        '<p class="muted" style="margin-top:12px">' + T("Range|కాలం") + ": " + esc(r0.label) + " · OTP " + (o.otp_required ? T("on|ఆన్") : T("off|ఆఫ్")) + " · " + when(o.at) + "</p>";
+      chart($("cRev"), o.series, "revenue_minor", function (v, axis) { return axis ? axisRupees(v) : rupees(v); }, "bar", css("--s1"), o.bucket);
+      chart($("cNew"), o.series, "new_churches", function (v) { return String(Math.round(v)); }, "line", css("--s3"), o.bucket, true);
+      var tot = o.plan_mix.reduce(function (s, x) { return s + x.n; }, 0) || 1;
+      $("mix").innerHTML = o.plan_mix.map(function (x) { return '<div class="b"><span><span class="legend-dot" style="background:' + planColor(x.plan) + '"></span>' + esc(T(PLAN_NAME[x.plan] || x.plan)) +
+        '</span><div class="track"><div class="fill" style="width:' + (x.n / tot * 100) + "%;background:" + planColor(x.plan) + '"></div></div><span class="num">' + x.n + "</span></div>"; }).join("") || '<p class="muted">—</p>';
+      B.querySelectorAll("[data-c]").forEach(function (a) { a.onclick = function () { church(a.dataset.c); }; });
+      $("inact").onclick = function () { chF = { inactive_days: 30 }; show("churches"); };
+      B.querySelectorAll("[data-go]").forEach(function (a) { a.onclick = function () { var g = a.dataset.go; if (g === "pay") show("payments"); else { chF = { state: g }; show("churches"); } }; });
     }).catch(failed);
   }
+  function axisRupees(m) { var r = m / 100; if (r >= 100000) return "₹" + +(r / 100000).toFixed(1) + "L"; if (r >= 1000) return "₹" + +(r / 1000).toFixed(1) + "k"; return "₹" + Math.round(r); }
+  function mini(l, n, go) { return go ? '<a class="mini" data-go="' + go + '"><div class="n">' + n + '</div><div class="l">' + l + "</div></a>" : '<div class="mini"><div class="n">' + n + '</div><div class="l">' + l + "</div></div>"; }
 
-  var lastQ = "";
+  // ---------- churches
+  var chF = {}, lastQ = "";
   function churches(B) {
-    B.innerHTML = '<div class="card"><div class="row"><input id="q" placeholder="' + esc(T("Name, Church ID, Gmail or phone|పేరు, Church ID, Gmail లేదా ఫోన్")) +
-      '" style="flex:1;min-width:220px"><button id="qBtn" class="main">' + T("Search|వెతుకు") + '</button></div><div id="list"></div></div>';
-    $("q").value = lastQ;
-    var go = function () { lastQ = $("q").value.trim(); $("list").innerHTML = '<p class="muted">' + T("Loading…|లోడ్ అవుతోంది…") + "</p>";
-      api({ action: "churches", q: lastQ, lim: 100 }).then(function (r) {
-        var cs = r.churches || [];
-        if (!cs.length) { $("list").innerHTML = '<p class="muted">' + T("No churches found|చర్చిలు దొరకలేదు") + "</p>"; return; }
-        $("list").innerHTML = "<table><tr><th>" + [T("Church|చర్చి"), "ID", T("Owner|యజమాని"), T("Plan|ప్లాన్"), T("Ends|ముగింపు"), T("Director|డైరెక్టర్"), T("Team|టీమ్")].join("</th><th>") + "</th></tr>" +
-          cs.map(function (c) { return '<tr class="click" data-id="' + esc(c.id) + '"><td><b>' + esc(c.name) + "</b><br><span class=muted>" + esc(c.country) + " · " + day(c.created_at) + "</span></td><td class=mono>" + esc(c.code) +
-            "</td><td>" + esc(c.owner_email) + "<br><span class=muted>" + esc(c.owner_phone) + "</span></td><td>" + esc(c.plan) + " " + pill(c.kill ? "SUSPENDED" : c.status) +
-            "</td><td>" + day(c.ends) + "</td><td>" + (c.director ? esc(c.director.model) + "<br><span class=muted>" + when(c.director.last_seen) + "</span>" : "—") + "</td><td>" + esc(c.members) + "</td></tr>"; }).join("") + "</table>";
+    var r0 = range();
+    B.innerHTML = '<div class="card"><div class="row"><input id="q" placeholder="' + esc(T("Name, Church ID, Gmail or phone|పేరు, Church ID, Gmail లేదా ఫోన్")) + '" style="flex:1;min-width:200px">' +
+      '<select id="fPlan"><option value="">' + T("All plans|అన్ని ప్లాన్‌లు") + "</option><option>STARTER</option><option>PLUS</option><option>PRO</option><option>ENTERPRISE</option></select>" +
+      '<select id="fState"><option value="">' + T("Any state|ఏ స్థితి అయినా") + "</option>" + Object.keys(STATE).map(function (k) { return '<option value="' + k + '">' + T(STATE[k]) + "</option>"; }).join("") + "</select>" +
+      '<select id="fInact"><option value="">' + T("Tablet: any|టాబ్లెట్: ఏదైనా") + '</option><option value="7">' + T("Not opened 7+ days|7+ రోజులు తెరవలేదు") + '</option><option value="30">' + T("Not opened 30+ days|30+ రోజులు తెరవలేదు") + '</option><option value="90">' + T("Not opened 90+ days|90+ రోజులు తెరవలేదు") + "</option></select>" +
+      '<input id="fCountry" maxlength="2" placeholder="IN" style="width:58px">' +
+      '<label class="switch"><input type="checkbox" id="fJoined"> ' + T("Joined in these dates|ఈ తేదీల్లో చేరినవి") + "</label>" +
+      '<button id="qBtn" class="main">' + T("Search|వెతుకు") + '</button><button id="csvBtn">⬇ CSV</button></div><div id="list" style="margin-top:12px"></div></div>';
+    $("q").value = lastQ; $("fPlan").value = chF.plan || ""; $("fState").value = chF.state || ""; $("fInact").value = chF.inactive_days || ""; $("fCountry").value = chF.country || ""; $("fJoined").checked = !!chF.joined;
+    var rows = [];
+    var go = function () {
+      lastQ = $("q").value.trim();
+      chF = { plan: $("fPlan").value, state: $("fState").value, inactive_days: $("fInact").value, country: $("fCountry").value.trim().toUpperCase(), joined: $("fJoined").checked };
+      var req = { action: "churches", q: lastQ, lim: 1000, plan: chF.plan || undefined, state: chF.state || undefined, country: chF.country || undefined,
+                  inactive_days: chF.inactive_days ? +chF.inactive_days : undefined };
+      if (chF.joined) { req.from = r0.from; req.to = r0.to; }
+      $("list").innerHTML = '<p class="muted">' + T("Loading…|లోడ్ అవుతోంది…") + "</p>";
+      api(req).then(function (r) {
+        rows = r.churches || [];
+        if (!rows.length) { $("list").innerHTML = '<p class="muted">' + T("No churches found|చర్చిలు దొరకలేదు") + "</p>"; return; }
+        $("list").innerHTML = '<p class="muted">' + rows.length + " " + T("churches|చర్చిలు") + '</p><div class="tablewrap"><table><tr><th>' + [T("Church|చర్చి"), "ID", T("Owner|యజమాని"), T("Plan|ప్లాన్"), T("Ends|ముగింపు"), T("Tablet last seen|టాబ్లెట్ చివరిసారి"), T("Team|టీమ్")].join("</th><th>") + "</th></tr>" +
+          rows.map(function (c) { return '<tr class="click" data-id="' + esc(c.id) + '"><td><b>' + esc(c.name) + "</b><br><span class=muted>" + esc(c.country) + " · " + day(c.created_at) + "</span></td><td class=mono>" + esc(c.code) +
+            "</td><td>" + esc(c.owner_email) + "<br><span class=muted>" + esc(c.owner_phone) + "</span></td><td>" + esc(c.plan) + " " + pill(c.state, T(STATE[c.state] || c.state)) +
+            "</td><td>" + day(c.ends) + "</td><td>" + (c.director ? esc(c.director.model) + "<br>" : "") + '<span class="muted">' + when(c.last_seen) + '</span></td><td class="num">' + esc(c.members) + "</td></tr>"; }).join("") + "</table></div>";
         $("list").querySelectorAll("tr.click").forEach(function (tr) { tr.onclick = function () { church(tr.dataset.id); }; });
       }).catch(failed); };
-    $("qBtn").onclick = go; $("q").addEventListener("keydown", function (e) { if (e.key === "Enter") go(); }); go();
+    $("qBtn").onclick = go; $("q").addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+    ["fPlan", "fState", "fInact", "fJoined"].forEach(function (id) { $(id).onchange = go; });
+    $("csvBtn").onclick = function () { if (!rows.length) return toast("—");
+      csv("glowcast-churches_" + fileDate() + ".csv", ["Church", "Church ID", "Country", "Joined", "Owner Gmail", "Owner phone", "Plan", "State", "Ends", "Tablet", "Tablet last seen", "Team"],
+        rows.map(function (c) { return [c.name, c.code, c.country, day(c.created_at), c.owner_email, c.owner_phone, c.plan, c.state, day(c.ends), c.director ? c.director.model : "", c.last_seen ? when(c.last_seen) : "", c.members]; })); };
+    go();
   }
 
   function church(id) {
+    $("filters").classList.add("hide"); $("title").textContent = T("Church|చర్చి");
     var B = $("body"); B.innerHTML = '<div class="card muted">' + T("Loading…|లోడ్ అవుతోంది…") + "</div>";
     api({ action: "church", church: id }).then(function (r) {
       var c = r.church, s = r.subscription || {}, e = r.entitlements || {}, founder = role === "founder";
-      var rows = function (head, list, f) { return list && list.length ? "<table><tr><th>" + head.join("</th><th>") + "</th></tr>" + list.map(f).join("") + "</table>" : '<p class="muted">—</p>'; };
+      var owner = (r.members || []).filter(function (m) { return m.role === "owner"; })[0] || {};
+      var digits = String(owner.phone || "").replace(/\D/g, "");
+      var rows = function (head, list, f) { return list && list.length ? '<div class="tablewrap"><table><tr><th>' + head.join("</th><th>") + "</th></tr>" + list.map(f).join("") + "</table></div>" : '<p class="muted">—</p>'; };
       B.innerHTML = '<div class="card"><p><button id="backBtn">← ' + T("Churches|చర్చిలు") + "</button></p>" +
-        "<h2>" + esc(c.name) + ' <span class="mono muted">' + esc(c.code) + "</span></h2>" +
-        '<p>' + T("Plan|ప్లాన్") + ": <b>" + esc(s.plan_code) + "</b> " + pill(s.kill_switch ? "SUSPENDED" : s.status) +
-        " · " + T("App sees|యాప్‌కి కనిపించేది") + ": <b>" + esc(e.plan) + " " + esc(e.status) + "</b>" +
-        " · " + T("Trial ends|ట్రయల్ ముగింపు") + ": " + day(s.trial_ends_at) + " · " + T("Plan ends|ప్లాన్ ముగింపు") + ": " + day(s.plan_expires_at) + "</p>" +
+        "<h2 style='font-size:20px'>" + esc(c.name) + ' <span class="mono muted">' + esc(c.code) + "</span></h2>" +
+        "<p>" + T("Plan|ప్లాన్") + ": <b>" + esc(s.plan_code) + "</b> " + pill(s.kill_switch ? "suspended" : String(s.status || "").toLowerCase(), s.kill_switch ? "SUSPENDED" : s.status) +
+        " · " + T("App sees|యాప్‌కి కనిపించేది") + ": <b>" + esc(e.plan) + " " + esc(e.status) + "</b> · " + T("Trial ends|ట్రయల్ ముగింపు") + ": " + day(s.trial_ends_at) + " · " + T("Plan ends|ప్లాన్ ముగింపు") + ": " + day(s.plan_expires_at) + "</p>" +
+        (digits ? '<p class="contact"><a href="https://wa.me/' + esc(digits) + '" target="_blank" rel="noopener">🟢 WhatsApp</a><a href="tel:+' + esc(digits) + '">📞 ' + T("Call|కాల్") + " " + esc(owner.phone) + '</a><a href="mailto:' + esc(owner.email) + '">✉ ' + esc(owner.email) + "</a></p>" : "") +
         '<p class="muted">' + T("Changes reach the tablet at its next licence check (app open, Go Live, or within 24 hours).|మార్పులు టాబ్లెట్‌కి తర్వాతి లైసెన్స్ చెక్‌లో చేరతాయి (యాప్ తెరిచినప్పుడు, Go Live లో, లేదా 24 గంటల్లో).") + "</p>" +
         (founder ? '<div class="row"><button data-a="extend7">+7 ' + T("days|రోజులు") + '</button><button data-a="extend30">+30 ' + T("days|రోజులు") + '</button><button data-a="extend">+ ' + T("days…|రోజులు…") +
           '</button><button data-a="plan">' + T("Set plan…|ప్లాన్ మార్చు…") + '</button><button data-a="director">' + T("Release Director tablet|డైరెక్టర్ టాబ్లెట్ విడుదల") + "</button>" +
@@ -292,7 +500,7 @@
           : '<p class="muted">' + T("Your role can only look.|మీ పాత్రకి చూడడం మాత్రమే.") + "</p>") +
         "<h3>" + T("Team|టీమ్") + "</h3>" + rows([T("Gmail|Gmail"), T("Phone|ఫోన్"), T("Role|పాత్ర"), T("Since|నుంచి")], r.members, function (m) { return "<tr><td>" + esc(m.email) + "</td><td>" + esc(m.phone) + "</td><td>" + esc(m.role) + "</td><td>" + day(m.since) + "</td></tr>"; }) +
         "<h3>" + T("Tablets|టాబ్లెట్లు") + "</h3>" + rows([T("Model|మోడల్"), T("Director|డైరెక్టర్"), T("Active|యాక్టివ్"), T("Last seen|చివరిసారి"), T("Since|నుంచి")], r.devices, function (d) { return "<tr><td>" + esc(d.model) + "</td><td>" + (d.director ? "✓" : "") + "</td><td>" + (d.active ? "✓" : "—") + "</td><td>" + when(d.last_seen) + "</td><td>" + day(d.since) + "</td></tr>"; }) +
-        "<h3>" + T("Payments|చెల్లింపులు") + "</h3>" + rows([T("Date|తేదీ"), T("Item|ఐటమ్"), T("Amount|మొత్తం"), T("Status|స్థితి"), T("Invoice|ఇన్‌వాయిస్"), T("Order|ఆర్డర్")], r.payments, function (p) { return "<tr><td>" + when(p.created_at) + "</td><td>" + esc(p.item) + " / " + esc(p.interval) + "</td><td>" + money(p.amount_minor, p.currency) + "</td><td>" + pill(p.status) + (p.failure ? "<br><span class=muted>" + esc(p.failure) + "</span>" : "") + "</td><td>" + esc(p.invoice) + "</td><td class=mono>" + esc(p.order) + "</td></tr>"; }) +
+        "<h3>" + T("Payments|చెల్లింపులు") + "</h3>" + rows([T("Date|తేదీ"), T("Item|ఐటమ్"), T("Amount|మొత్తం"), T("Status|స్థితి"), T("Invoice|ఇన్‌వాయిస్"), T("Order|ఆర్డర్")], r.payments, function (p) { return "<tr><td>" + when(p.created_at) + "</td><td>" + esc(p.item) + " / " + esc(p.interval) + "</td><td>" + money(p.amount_minor, p.currency) + "</td><td>" + pill(p.status, p.status) + (p.failure ? "<br><span class=muted>" + esc(p.failure) + "</span>" : "") + "</td><td>" + esc(p.invoice) + "</td><td class=mono>" + esc(p.order) + "</td></tr>"; }) +
         "<h3>" + T("Admin actions|అడ్మిన్ చర్యలు") + "</h3>" + rows([T("When|ఎప్పుడు"), T("What|ఏమిటి"), T("Why|ఎందుకు"), T("By|ఎవరు")], r.audit, function (a) { return "<tr><td>" + when(a.at) + "</td><td>" + esc(a.action) + " <span class=mono>" + esc(JSON.stringify((a.data || {}).args || {})) + "</span></td><td>" + esc(a.notes) + "</td><td>" + esc(a.by) + "</td></tr>"; }) +
         "<h3>" + T("History|చరిత్ర") + "</h3>" + rows([T("When|ఎప్పుడు"), T("Change|మార్పు"), T("From|నుంచి"), T("To|కి")], r.events, function (v) { return "<tr><td>" + when(v.at) + "</td><td>" + esc(v.kind) + "</td><td>" + esc(v.from) + "</td><td>" + esc(v.to) + "</td></tr>"; }) +
         "</div>";
@@ -317,7 +525,6 @@
     };
   }
   function action(c, s, a) {
-    var name = esc(c.name);
     if (a === "extend7" || a === "extend30") { var d = a === "extend7" ? 7 : 30;
       ask("+" + d + " " + T("days|రోజులు") + " · " + c.name, "<p>" + (s.status === "TRIAL" ? T("Adds to the trial.|ట్రయల్‌కి కలుస్తుంది.") : T("Adds to the plan end date.|ప్లాన్ ముగింపు తేదీకి కలుస్తుంది.")) + "</p>",
         function () { return { church: c.id, act: "extend_days", args: { days: d } }; }); }
@@ -333,37 +540,50 @@
     else if (a === "director") ask(T("Release Director tablet|డైరెక్టర్ టాబ్లెట్ విడుదల") + " · " + c.name,
         "<p>" + T("The next tablet that opens the Director becomes the Director, without counting as a move.|తర్వాత డైరెక్టర్ తెరిచే టాబ్లెట్ డైరెక్టర్ అవుతుంది, అది మార్పుగా లెక్కకి రాదు.") + "</p>",
         function () { return { church: c.id, act: "reset_director", args: {} }; });
-    void name;
   }
 
+  // ---------- payments
+  var payF = "all";
   function payments(B) {
+    var r0 = range();
     B.innerHTML = '<div class="card"><div class="row"><select id="pf"><option value="all">' + T("All|అన్నీ") + '</option><option value="captured">' + T("Paid|చెల్లించినవి") +
       '</option><option value="failed">' + T("Failed|ఫెయిల్") + '</option><option value="created">' + T("Started, not paid|మొదలై చెల్లించనివి") +
-      '</option><option value="refunded">' + T("Refunded|రీఫండ్") + '</option><option value="review">' + T("To review|రివ్యూ") + '</option></select></div><div id="plist"></div></div>';
-    var go = function () { api({ action: "payments", filter: $("pf").value, lim: 100 }).then(function (r) {
-      var ps = r.payments || [];
-      $("plist").innerHTML = !ps.length ? '<p class="muted">—</p>' : "<table><tr><th>" + [T("Date|తేదీ"), T("Church|చర్చి"), T("Item|ఐటమ్"), T("Amount|మొత్తం"), T("Status|స్థితి"), T("Invoice|ఇన్‌వాయిస్"), T("Order|ఆర్డర్")].join("</th><th>") + "</th></tr>" +
+      '</option><option value="refunded">' + T("Refunded|రీఫండ్") + '</option><option value="review">' + T("To review|రివ్యూ") + '</option></select><button id="pcsv">⬇ CSV</button><span class="muted" id="psum"></span></div><div id="plist" style="margin-top:12px"></div></div>';
+    $("pf").value = payF; var ps = [];
+    var go = function () { payF = $("pf").value; api({ action: "payments", filter: payF, lim: 2000, from: r0.from, to: r0.to, test: testOn }).then(function (r) {
+      ps = r.payments || [];
+      var paid = ps.filter(function (p) { return p.status === "captured"; }), sum = paid.reduce(function (a, p) { return a + (p.currency === "INR" ? +p.amount_minor : 0); }, 0);
+      $("psum").textContent = ps.length + " · " + T("paid|చెల్లించినవి") + " " + paid.length + " · " + rupees(sum);
+      $("plist").innerHTML = !ps.length ? '<p class="muted">—</p>' : '<div class="tablewrap"><table><tr><th>' + [T("Date|తేదీ"), T("Church|చర్చి"), T("Item|ఐటమ్"), T("Amount|మొత్తం"), T("Status|స్థితి"), T("Invoice|ఇన్‌వాయిస్"), T("Order|ఆర్డర్")].join("</th><th>") + "</th></tr>" +
         ps.map(function (p) { return '<tr class="click" data-id="' + esc(p.church_id) + '"><td>' + when(p.created_at) + "</td><td>" + esc(p.church) + "<br><span class='mono muted'>" + esc(p.code) + "</span></td><td>" + esc(p.item) + " / " + esc(p.interval) +
-          "</td><td>" + money(p.amount_minor, p.currency) + "</td><td>" + pill(p.status) + (p.verification === "NEEDS_MANUAL_REVIEW" && p.status === "captured" ? " " + pill("REVIEW") : "") + (p.failure ? "<br><span class=muted>" + esc(p.failure) + "</span>" : "") +
-          "</td><td>" + esc(p.invoice) + (p.invoice ? "<br><span class=muted>" + (p.emailed_at ? "✉ " + day(p.emailed_at) : esc(p.email_error || T("not e-mailed|మెయిల్ కాలేదు"))) + "</span>" : "") + "</td><td class=mono>" + esc(p.order) + "</td></tr>"; }).join("") + "</table>";
+          '</td><td class="num">' + money(p.amount_minor, p.currency) + "</td><td>" + pill(p.status, p.status) + (p.mode === "sandbox" ? " " + pill("test", T("test|టెస్ట్")) : "") + (p.verification === "NEEDS_MANUAL_REVIEW" && p.status === "captured" ? " " + pill("expired", "REVIEW") : "") + (p.failure ? "<br><span class=muted>" + esc(p.failure) + "</span>" : "") +
+          "</td><td>" + esc(p.invoice) + (p.invoice ? "<br><span class=muted>" + (p.emailed_at ? "✉ " + day(p.emailed_at) : esc(p.email_error || T("not e-mailed|మెయిల్ కాలేదు"))) + "</span>" : "") + "</td><td class=mono>" + esc(p.order) + "</td></tr>"; }).join("") +
+        '<tfoot><tr><td colspan="3">' + T("Total paid|మొత్తం చెల్లించినది") + '</td><td class="num">' + rupees(sum) + '</td><td colspan="3"></td></tr></tfoot></table></div>';
       $("plist").querySelectorAll("tr.click").forEach(function (tr) { tr.onclick = function () { church(tr.dataset.id); }; });
     }).catch(failed); };
-    $("pf").onchange = go; go();
+    $("pf").onchange = go;
+    $("pcsv").onclick = function () { if (!ps.length) return toast("—");
+      csv("glowcast-payments_" + fileDate() + ".csv", ["Date", "Paid at", "Church", "Church ID", "Item", "Billing", "Amount (INR)", "Tax (INR)", "Currency", "Status", "Test or real", "Invoice", "Invoice e-mailed", "Order ID", "Failure"],
+        ps.map(function (p) { return [when(p.created_at), p.captured_at ? when(p.captured_at) : "", p.church, p.code, p.item, p.interval, (p.amount_minor / 100).toFixed(2), ((p.tax_minor || 0) / 100).toFixed(2), p.currency, p.status, p.mode === "production" ? "real" : "test", p.invoice || "", p.emailed_at ? day(p.emailed_at) : "", p.order || "", p.failure || ""]; })); };
+    go();
   }
 
   function audit(B) {
-    api({ action: "audit", lim: 200 }).then(function (r) {
+    var r0 = range();
+    api({ action: "audit", lim: 2000, from: r0.from, to: r0.to }).then(function (r) {
       var a = r.audit || [];
-      B.innerHTML = '<div class="card"><h2>' + T("Admin log|అడ్మిన్ లాగ్") + "</h2>" + (!a.length ? '<p class="muted">—</p>' : "<table><tr><th>" + [T("When|ఎప్పుడు"), T("By|ఎవరు"), T("Church|చర్చి"), T("What|ఏమిటి"), T("Why|ఎందుకు")].join("</th><th>") + "</th></tr>" +
-        a.map(function (x) { return "<tr><td>" + when(x.at) + "</td><td>" + esc(x.by || "workflow") + "</td><td>" + esc(x.church) + "</td><td>" + esc(x.action) + " <span class=mono>" + esc(JSON.stringify(x.args || {})) + "</span></td><td>" + esc(x.notes) + "</td></tr>"; }).join("") + "</table>") + "</div>";
+      B.innerHTML = '<div class="card"><div class="row"><span class="muted">' + a.length + '</span><button id="acsv">⬇ CSV</button></div><div style="margin-top:12px">' + (!a.length ? '<p class="muted">—</p>' : '<div class="tablewrap"><table><tr><th>' + [T("When|ఎప్పుడు"), T("By|ఎవరు"), T("Church|చర్చి"), T("What|ఏమిటి"), T("Why|ఎందుకు")].join("</th><th>") + "</th></tr>" +
+        a.map(function (x) { return '<tr' + (x.church_id ? ' class="click" data-id="' + esc(x.church_id) + '"' : "") + "><td>" + when(x.at) + "</td><td>" + esc(x.by || "workflow") + "</td><td>" + esc(x.church) + "</td><td>" + esc(x.action) + " <span class=mono>" + esc(JSON.stringify(x.args || {})) + "</span></td><td>" + esc(x.notes) + "</td></tr>"; }).join("") + "</table></div>") + "</div></div>";
+      B.querySelectorAll("tr.click").forEach(function (tr) { tr.onclick = function () { church(tr.dataset.id); }; });
+      $("acsv").onclick = function () { if (!a.length) return toast("—"); csv("glowcast-admin-log_" + fileDate() + ".csv", ["When", "By", "Church", "Action", "Details", "Reason"], a.map(function (x) { return [when(x.at), x.by || "workflow", x.church || "", x.action, JSON.stringify(x.args || {}), x.notes || ""]; })); };
     }).catch(failed);
   }
 
   function settings(B) {
     api({ action: "settings" }).then(function (r) {
-      B.innerHTML = '<div class="card"><h2>' + T("Settings|సెట్టింగ్స్") + '</h2><p class="muted">' + T("Read only in this version.|ఈ వెర్షన్‌లో చూడడం మాత్రమే.") + "</p><table><tr><th>Key</th><th>Value</th><th></th></tr>" +
+      B.innerHTML = '<div class="card"><p class="muted">' + T("Read only in this version.|ఈ వెర్షన్‌లో చూడడం మాత్రమే.") + '</p><div class="tablewrap"><table><tr><th>Key</th><th>Value</th><th></th></tr>' +
         (r.settings || []).map(function (s) { var v = JSON.stringify(s.value); if (s.key === "otp_test_numbers") v = String(Object.keys(s.value || {}).length) + " numbers";
-          return "<tr><td class=mono>" + esc(s.key) + "</td><td class=mono>" + esc(v.length > 120 ? v.slice(0, 120) + "…" : v) + "</td><td class=muted>" + esc(s.description) + "</td></tr>"; }).join("") + "</table></div>";
+          return "<tr><td class=mono>" + esc(s.key) + "</td><td class=mono>" + esc(v.length > 120 ? v.slice(0, 120) + "…" : v) + "</td><td class=muted>" + esc(s.description) + "</td></tr>"; }).join("") + "</table></div></div>";
     }).catch(failed);
   }
 
