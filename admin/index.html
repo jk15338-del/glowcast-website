@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://cvyabvpjoqporknxicpf.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>GLOW CAST · Admin</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --line:#e3e5ea; --text:#15171c; --dim:#667085; --gold:#d79a00; --red:#c4302b; --green:#1f8a4c; --blue:#2457c5; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Telugu",sans-serif; }
+  header { display:flex; align-items:center; gap:12px; padding:10px 18px; background:#15171c; color:#fff; }
+  header b { color:#f5b301; letter-spacing:.08em; }
+  header .sp { flex:1; }
+  header button { background:#2a2d36; color:#fff; border-color:#3a3e4a; }
+  nav { display:flex; gap:4px; padding:8px 18px 0; flex-wrap:wrap; }
+  nav button { border-radius:8px 8px 0 0; border-bottom:none; background:#e9ebf0; }
+  nav button.on { background:var(--card); font-weight:600; }
+  main { padding:0 18px 40px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:14px; }
+  .narrow { max-width:440px; margin:8vh auto; text-align:center; }
+  h2 { margin:0 0 10px; font-size:18px; } h3 { margin:16px 0 8px; font-size:14px; color:var(--dim); text-transform:uppercase; letter-spacing:.04em; }
+  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; color:inherit; }
+  button.main { background:var(--gold); border-color:var(--gold); color:#000; font-weight:600; }
+  button.danger { background:#fdecec; border-color:#f3b8b6; color:var(--red); }
+  button:disabled { opacity:.5; cursor:default; }
+  input, select, textarea { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:inherit; }
+  input.code { font-size:26px; letter-spacing:.3em; text-align:center; width:100%; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .stat .n { font-size:24px; font-weight:700; } .stat .l { color:var(--dim); font-size:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--dim); font-weight:600; font-size:12px; }
+  tr.click { cursor:pointer; } tr.click:hover { background:#f7f8fb; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; background:#eef0f4; }
+  .pill.TRIAL { background:#e7efff; color:var(--blue); } .pill.ACTIVE { background:#e5f5ec; color:var(--green); }
+  .pill.EXPIRED, .pill.SUSPENDED, .pill.failed { background:#fdecec; color:var(--red); } .pill.captured { background:#e5f5ec; color:var(--green); }
+  .muted { color:var(--dim); } .err { color:var(--red); } .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .mono { font-family:ui-monospace,Menlo,monospace; font-size:12px; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; padding:16px; }
+  .modal .card { max-width:420px; width:100%; }
+  .hide { display:none !important; }
+  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#15171c; color:#fff; padding:10px 16px; border-radius:10px; display:none; }
+  img.qr { width:200px; height:200px; background:#fff; }
+</style>
+</head>
+<body>
+<header>
+  <b>GLOW CAST</b><span>Admin</span><span class="sp"></span>
+  <span id="who" class="muted"></span>
+  <button id="langBtn">తెలుగు / EN</button>
+  <button id="outBtn" class="hide" data-t="Sign out|సైన్ అవుట్"></button>
+</header>
+
+<!-- sign in -->
+<section id="vLogin" class="card narrow hide">
+  <h2 data-t="Admin sign-in|అడ్మిన్ సైన్ ఇన్"></h2>
+  <p class="muted" data-t="Only GLOW CAST admins. Google, then your Authenticator code.|GLOW CAST అడ్మిన్‌లకు మాత్రమే. ముందు Google, తర్వాత Authenticator కోడ్."></p>
+  <button id="googleBtn" class="main" data-t="Sign in with Google|Google తో సైన్ ఇన్"></button>
+  <p id="loginErr" class="err"></p>
+</section>
+
+<!-- Authenticator -->
+<section id="vMfa" class="card narrow hide">
+  <h2 data-t="Authenticator code|Authenticator కోడ్"></h2>
+  <div id="enroll" class="hide">
+    <p data-t="First time: open Google Authenticator (or Microsoft Authenticator) on your phone → + → Scan a QR code.|మొదటిసారి: ఫోన్‌లో Google Authenticator (లేదా Microsoft Authenticator) తెరవండి → + → Scan a QR code."></p>
+    <img id="qr" class="qr" alt="QR">
+    <p class="muted"><span data-t="Can't scan? Enter this key:|స్కాన్ కాకపోతే ఈ కీ టైప్ చేయండి:"></span><br><span id="secret" class="mono"></span></p>
+  </div>
+  <p data-t="Type the 6-digit code from the Authenticator app.|Authenticator యాప్‌లోని 6 అంకెల కోడ్ టైప్ చేయండి."></p>
+  <input id="mfaCode" class="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+  <p><button id="mfaBtn" class="main" data-t="Verify|ధృవీకరించు"></button></p>
+  <p id="mfaErr" class="err"></p>
+</section>
+
+<!-- not an admin -->
+<section id="vNo" class="card narrow hide">
+  <h2 data-t="Not an admin|అడ్మిన్ కాదు"></h2>
+  <p data-t="This Google account is not a GLOW CAST admin. Sign out and use the admin account.|ఈ Google అకౌంట్ GLOW CAST అడ్మిన్ కాదు. సైన్ అవుట్ చేసి అడ్మిన్ అకౌంట్‌తో రండి."></p>
+  <p class="mono" id="noEmail"></p>
+</section>
+
+<!-- the panel -->
+<div id="vApp" class="hide">
+  <nav>
+    <button data-tab="overview" data-t="Overview|ఓవర్‌వ్యూ"></button>
+    <button data-tab="churches" data-t="Churches|చర్చిలు"></button>
+    <button data-tab="payments" data-t="Payments|చెల్లింపులు"></button>
+    <button data-tab="audit" data-t="Admin log|అడ్మిన్ లాగ్"></button>
+    <button data-tab="settings" data-t="Settings|సెట్టింగ్స్"></button>
+  </nav>
+  <main id="body"></main>
+</div>
+
+<div id="modal" class="modal"><div class="card">
+  <h2 id="mTitle"></h2>
+  <div id="mBody"></div>
+  <p><textarea id="mReason" rows="2" style="width:100%"></textarea></p>
+  <p id="mErr" class="err"></p>
+  <div class="row"><button id="mNo" data-t="Cancel|రద్దు"></button><button id="mYes" class="main" data-t="Save|సేవ్"></button></div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  var SB = "https://cvyabvpjoqporknxicpf.supabase.co";
+  var KEY = "sb_publishable_yArQzMl8lYqdEFZW81AMVg_Hfb5DfF8";      // public key (same as the app)
+  var PANEL = location.origin + "/admin/";
+  var IDLE_MS = 30 * 60 * 1000;                                       // signed out after 30 minutes without use
+  var $ = function (id) { return document.getElementById(id); };
+  var lang = "te", role = null, tab = "overview", lastUse = Date.now();
+  try { lang = localStorage.getItem("gc_admin_lang") || "te"; } catch (e) {}
+
+  // ---------- words
+  function T(s) { var p = s.split("|"); return lang === "te" && p[1] ? p[1] : p[0]; }
+  function paint() { document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = T(el.dataset.t); }); $("mReason").placeholder = T("Why? (saved in the admin log)|ఎందుకు? (అడ్మిన్ లాగ్‌లో సేవ్ అవుతుంది)"); }
+  $("langBtn").onclick = function () { lang = lang === "te" ? "en" : "te"; try { localStorage.setItem("gc_admin_lang", lang); } catch (e) {} paint(); if (role) show(tab); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  var toastT = 0;
+  function toast(s) { var t = $("toast"); t.textContent = s; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(function () { t.style.display = "none"; }, 3000); }
+  function view(id) { ["vLogin", "vMfa", "vNo", "vApp"].forEach(function (v) { $(v).classList.toggle("hide", v !== id); }); }
+  function when(s) { if (!s) return "—"; var d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
+  function day(s) { if (!s) return "—"; var d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" }); }
+  function money(m, cur) { return (cur === "INR" || !cur ? "₹" : cur + " ") + (Number(m || 0) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 }); }
+  function pill(s) { return '<span class="pill ' + esc(s) + '">' + esc(s) + "</span>"; }
+
+  // ---------- session (this tab only)
+  var S = null;
+  function load() { try { S = JSON.parse(sessionStorage.getItem("gc_admin") || "null"); } catch (e) { S = null; } }
+  function save(j) { S = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, email: j.user && j.user.email };
+                     sessionStorage.setItem("gc_admin", JSON.stringify(S)); }
+  function clear() { S = null; sessionStorage.removeItem("gc_admin"); sessionStorage.removeItem("gc_pkce"); role = null; }
+
+  function auth(path, body, method) {
+    var h = { apikey: KEY, "Content-Type": "application/json" };
+    if (S) h.Authorization = "Bearer " + S.access;
+    return fetch(SB + "/auth/v1" + path, { method: method || (body ? "POST" : "GET"), headers: h, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.text().then(function (t) { var j = {}; try { j = t ? JSON.parse(t) : {}; } catch (e) {} if (!r.ok) { j.__status = r.status; throw j; } return j; }); });
+  }
+  function fresh() {
+    if (!S) return Promise.reject({ code: "signed_out" });
+    if (Date.now() < S.exp - 60000) return Promise.resolve();
+    var email = S.email;
+    return fetch(SB + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: S.refresh }) })
+      .then(function (r) { if (!r.ok) throw { code: "signed_out" }; return r.json(); }).then(function (j) { save(j); if (!S.email) S.email = email; });
+  }
+  function api(body) {
+    lastUse = Date.now();
+    return fresh().then(function () {
+      return fetch(SB + "/functions/v1/admin", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + S.access, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw (j.error || { code: "http_" + r.status }); return j; }); });
+  }
+  function failed(e) {
+    var c = e && (e.code || e.error_code);
+    if (c === "signed_out" || c === "not_signed_in") { clear(); start(); return; }
+    if (c === "mfa_required") { mfa(); return; }
+    toast((e && e.message) || T("Something went wrong|ఏదో తప్పు జరిగింది"));
+  }
+
+  // ---------- Google (PKCE)
+  function b64url(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  $("googleBtn").onclick = function () {
+    var a = new Uint8Array(48); crypto.getRandomValues(a); var v = b64url(a);
+    sessionStorage.setItem("gc_pkce", v);
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)).then(function (h) {
+      location.href = SB + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(PANEL) +
+        "&code_challenge=" + b64url(h) + "&code_challenge_method=s256";
+    });
+  };
+  function back() {
+    var q = new URLSearchParams(location.search), code = q.get("code"), err = q.get("error_description");
+    if (!code && !err) return Promise.resolve();
+    history.replaceState(null, "", location.pathname);
+    if (err) { $("loginErr").textContent = err; return Promise.resolve(); }
+    var v = sessionStorage.getItem("gc_pkce"); sessionStorage.removeItem("gc_pkce");
+    if (!v) return Promise.resolve();
+    return auth("/token?grant_type=pkce", { auth_code: code, code_verifier: v }).then(save)
+      .catch(function (e) { $("loginErr").textContent = (e && (e.msg || e.message || e.error_description)) || T("Sign-in failed|సైన్ ఇన్ కాలేదు"); });
+  }
+
+  // ---------- Authenticator (TOTP)
+  var factor = null;
+  function mfa() {
+    view("vMfa"); $("mfaErr").textContent = ""; $("mfaCode").value = "";
+    fresh().then(function () { return auth("/user"); }).then(function (u) {
+      var fs = (u.factors || []).filter(function (f) { return f.factor_type === "totp"; });
+      var ok = fs.filter(function (f) { return f.status === "verified"; })[0];
+      if (ok) { factor = ok.id; $("enroll").classList.add("hide"); $("mfaCode").focus(); return; }
+      // an earlier enrolment that was never finished is removed before a new QR
+      return Promise.all(fs.map(function (f) { return auth("/factors/" + f.id, null, "DELETE").catch(function () {}); }))
+        .then(function () { return auth("/factors", { factor_type: "totp", friendly_name: "GLOW CAST admin " + new Date().toISOString().slice(0, 10) }); })
+        .then(function (f) {
+          factor = f.id; $("enroll").classList.remove("hide");
+          var qr = f.totp && f.totp.qr_code || "";
+          $("qr").src = qr.indexOf("data:") === 0 ? qr : "data:image/svg+xml;utf-8," + encodeURIComponent(qr);
+          $("secret").textContent = (f.totp && f.totp.secret) || "";
+        });
+    }).catch(failed);
+  }
+  $("mfaBtn").onclick = function () {
+    var c = $("mfaCode").value.replace(/\D/g, "");
+    if (c.length !== 6 || !factor) { $("mfaErr").textContent = T("Type all 6 digits|6 అంకెలూ టైప్ చేయండి"); return; }
+    $("mfaBtn").disabled = true;
+    var email = S && S.email;
+    fresh().then(function () { return auth("/factors/" + factor + "/challenge", {}); })
+      .then(function (ch) { return auth("/factors/" + factor + "/verify", { challenge_id: ch.id, code: c }); })
+      .then(function (j) { save(j); if (!S.email) S.email = email; $("mfaBtn").disabled = false; start(); })
+      .catch(function (e) { $("mfaBtn").disabled = false; $("mfaErr").textContent = (e && (e.msg || e.message)) || T("Wrong code|కోడ్ తప్పు"); });
+  };
+  $("mfaCode").addEventListener("keydown", function (e) { if (e.key === "Enter") $("mfaBtn").onclick(); });
+
+  // ---------- start
+  function start() {
+    load(); paint();
+    $("outBtn").classList.toggle("hide", !S); $("who").textContent = S && S.email || "";
+    if (!S) { view("vLogin"); return; }
+    api({ action: "me" }).then(function (r) {
+      $("who").textContent = (r.email || S.email || "") + " · " + r.role;
+      if (r.aal !== "aal2") { mfa(); return; }
+      role = r.role; view("vApp"); show(tab);
+    }).catch(function (e) {
+      if (e && e.code === "forbidden") { view("vNo"); $("noEmail").textContent = S.email || ""; return; }
+      failed(e);
+    });
+  }
+  $("outBtn").onclick = function () { var done = function () { clear(); location.replace(PANEL); };
+    if (S) auth("/logout?scope=local", {}).then(done, done); else done(); };
+  setInterval(function () { if (S && Date.now() - lastUse > IDLE_MS) $("outBtn").onclick(); }, 30000);
+  ["click", "keydown"].forEach(function (k) { document.addEventListener(k, function () { lastUse = Date.now(); }); });
+
+  // ---------- tabs
+  document.querySelectorAll("nav button").forEach(function (b) { b.onclick = function () { show(b.dataset.tab); }; });
+  function show(t) {
+    tab = t; document.querySelectorAll("nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === t); });
+    var B = $("body"); B.innerHTML = '<div class="card muted">' + T("Loading…|లోడ్ అవుతోంది…") + "</div>";
+    ({ overview: overview, churches: churches, payments: payments, audit: audit, settings: settings })[t](B);
+  }
+
+  function overview(B) {
+    api({ action: "overview" }).then(function (o) {
+      var s = [["churches", "Churches|చర్చిలు"], ["new_7d", "New in 7 days|7 రోజుల్లో కొత్తవి"], ["trial", "On trial|ట్రయల్‌లో"],
+               ["paid", "Paying|చెల్లిస్తున్నవి"], ["trial_ending_7d", "Trials ending in 7 days|7 రోజుల్లో ముగిసే ట్రయల్స్"],
+               ["paid_ending_7d", "Plans ending in 7 days|7 రోజుల్లో ముగిసే ప్లాన్‌లు"], ["suspended", "Suspended|ఆపినవి"],
+               ["directors", "Director tablets|డైరెక్టర్ టాబ్లెట్లు"], ["payments_today", "Payments today|ఈరోజు చెల్లింపులు"],
+               ["payments_failed_7d", "Failed payments (7 days)|ఫెయిల్ అయిన చెల్లింపులు (7 రోజులు)"],
+               ["review_queue", "Payments to review|రివ్యూ చేయాల్సిన చెల్లింపులు"], ["otp_month", "WhatsApp codes this month|ఈ నెల WhatsApp కోడ్‌లు"]];
+      B.innerHTML = '<div class="card"><h2>' + T("Overview|ఓవర్‌వ్యూ") + '</h2><div class="grid">' +
+        '<div class="stat"><div class="n">' + money(o.revenue_month_minor) + '</div><div class="l">' + T("Received this month|ఈ నెల వచ్చింది") + "</div></div>" +
+        s.map(function (x) { return '<div class="stat"><div class="n">' + esc(o[x[0]]) + '</div><div class="l">' + T(x[1]) + "</div></div>"; }).join("") +
+        '</div><p class="muted">' + T("WhatsApp codes: about ₹0.14 each.|WhatsApp కోడ్: ఒక్కోదానికి సుమారు ₹0.14.") + " · OTP " +
+        (o.otp_required ? T("on|ఆన్") : T("off|ఆఫ్")) + " · " + when(o.at) + "</p></div>";
+    }).catch(failed);
+  }
+
+  var lastQ = "";
+  function churches(B) {
+    B.innerHTML = '<div class="card"><div class="row"><input id="q" placeholder="' + esc(T("Name, Church ID, Gmail or phone|పేరు, Church ID, Gmail లేదా ఫోన్")) +
+      '" style="flex:1;min-width:220px"><button id="qBtn" class="main">' + T("Search|వెతుకు") + '</button></div><div id="list"></div></div>';
+    $("q").value = lastQ;
+    var go = function () { lastQ = $("q").value.trim(); $("list").innerHTML = '<p class="muted">' + T("Loading…|లోడ్ అవుతోంది…") + "</p>";
+      api({ action: "churches", q: lastQ, lim: 100 }).then(function (r) {
+        var cs = r.churches || [];
+        if (!cs.length) { $("list").innerHTML = '<p class="muted">' + T("No churches found|చర్చిలు దొరకలేదు") + "</p>"; return; }
+        $("list").innerHTML = "<table><tr><th>" + [T("Church|చర్చి"), "ID", T("Owner|యజమాని"), T("Plan|ప్లాన్"), T("Ends|ముగింపు"), T("Director|డైరెక్టర్"), T("Team|టీమ్")].join("</th><th>") + "</th></tr>" +
+          cs.map(function (c) { return '<tr class="click" data-id="' + esc(c.id) + '"><td><b>' + esc(c.name) + "</b><br><span class=muted>" + esc(c.country) + " · " + day(c.created_at) + "</span></td><td class=mono>" + esc(c.code) +
+            "</td><td>" + esc(c.owner_email) + "<br><span class=muted>" + esc(c.owner_phone) + "</span></td><td>" + esc(c.plan) + " " + pill(c.kill ? "SUSPENDED" : c.status) +
+            "</td><td>" + day(c.ends) + "</td><td>" + (c.director ? esc(c.director.model) + "<br><span class=muted>" + when(c.director.last_seen) + "</span>" : "—") + "</td><td>" + esc(c.members) + "</td></tr>"; }).join("") + "</table>";
+        $("list").querySelectorAll("tr.click").forEach(function (tr) { tr.onclick = function () { church(tr.dataset.id); }; });
+      }).catch(failed); };
+    $("qBtn").onclick = go; $("q").addEventListener("keydown", function (e) { if (e.key === "Enter") go(); }); go();
+  }
+
+  function church(id) {
+    var B = $("body"); B.innerHTML = '<div class="card muted">' + T("Loading…|లోడ్ అవుతోంది…") + "</div>";
+    api({ action: "church", church: id }).then(function (r) {
+      var c = r.church, s = r.subscription || {}, e = r.entitlements || {}, founder = role === "founder";
+      var rows = function (head, list, f) { return list && list.length ? "<table><tr><th>" + head.join("</th><th>") + "</th></tr>" + list.map(f).join("") + "</table>" : '<p class="muted">—</p>'; };
+      B.innerHTML = '<div class="card"><p><button id="backBtn">← ' + T("Churches|చర్చిలు") + "</button></p>" +
+        "<h2>" + esc(c.name) + ' <span class="mono muted">' + esc(c.code) + "</span></h2>" +
+        '<p>' + T("Plan|ప్లాన్") + ": <b>" + esc(s.plan_code) + "</b> " + pill(s.kill_switch ? "SUSPENDED" : s.status) +
+        " · " + T("App sees|యాప్‌కి కనిపించేది") + ": <b>" + esc(e.plan) + " " + esc(e.status) + "</b>" +
+        " · " + T("Trial ends|ట్రయల్ ముగింపు") + ": " + day(s.trial_ends_at) + " · " + T("Plan ends|ప్లాన్ ముగింపు") + ": " + day(s.plan_expires_at) + "</p>" +
+        '<p class="muted">' + T("Changes reach the tablet at its next licence check (app open, Go Live, or within 24 hours).|మార్పులు టాబ్లెట్‌కి తర్వాతి లైసెన్స్ చెక్‌లో చేరతాయి (యాప్ తెరిచినప్పుడు, Go Live లో, లేదా 24 గంటల్లో).") + "</p>" +
+        (founder ? '<div class="row"><button data-a="extend7">+7 ' + T("days|రోజులు") + '</button><button data-a="extend30">+30 ' + T("days|రోజులు") + '</button><button data-a="extend">+ ' + T("days…|రోజులు…") +
+          '</button><button data-a="plan">' + T("Set plan…|ప్లాన్ మార్చు…") + '</button><button data-a="director">' + T("Release Director tablet|డైరెక్టర్ టాబ్లెట్ విడుదల") + "</button>" +
+          (s.kill_switch ? '<button data-a="unkill" class="main">' + T("Reopen|మళ్ళీ తెరువు") + "</button>" : '<button data-a="kill" class="danger">' + T("Suspend|ఆపు") + "</button>") + "</div>"
+          : '<p class="muted">' + T("Your role can only look.|మీ పాత్రకి చూడడం మాత్రమే.") + "</p>") +
+        "<h3>" + T("Team|టీమ్") + "</h3>" + rows([T("Gmail|Gmail"), T("Phone|ఫోన్"), T("Role|పాత్ర"), T("Since|నుంచి")], r.members, function (m) { return "<tr><td>" + esc(m.email) + "</td><td>" + esc(m.phone) + "</td><td>" + esc(m.role) + "</td><td>" + day(m.since) + "</td></tr>"; }) +
+        "<h3>" + T("Tablets|టాబ్లెట్లు") + "</h3>" + rows([T("Model|మోడల్"), T("Director|డైరెక్టర్"), T("Active|యాక్టివ్"), T("Last seen|చివరిసారి"), T("Since|నుంచి")], r.devices, function (d) { return "<tr><td>" + esc(d.model) + "</td><td>" + (d.director ? "✓" : "") + "</td><td>" + (d.active ? "✓" : "—") + "</td><td>" + when(d.last_seen) + "</td><td>" + day(d.since) + "</td></tr>"; }) +
+        "<h3>" + T("Payments|చెల్లింపులు") + "</h3>" + rows([T("Date|తేదీ"), T("Item|ఐటమ్"), T("Amount|మొత్తం"), T("Status|స్థితి"), T("Invoice|ఇన్‌వాయిస్"), T("Order|ఆర్డర్")], r.payments, function (p) { return "<tr><td>" + when(p.created_at) + "</td><td>" + esc(p.item) + " / " + esc(p.interval) + "</td><td>" + money(p.amount_minor, p.currency) + "</td><td>" + pill(p.status) + (p.failure ? "<br><span class=muted>" + esc(p.failure) + "</span>" : "") + "</td><td>" + esc(p.invoice) + "</td><td class=mono>" + esc(p.order) + "</td></tr>"; }) +
+        "<h3>" + T("Admin actions|అడ్మిన్ చర్యలు") + "</h3>" + rows([T("When|ఎప్పుడు"), T("What|ఏమిటి"), T("Why|ఎందుకు"), T("By|ఎవరు")], r.audit, function (a) { return "<tr><td>" + when(a.at) + "</td><td>" + esc(a.action) + " <span class=mono>" + esc(JSON.stringify((a.data || {}).args || {})) + "</span></td><td>" + esc(a.notes) + "</td><td>" + esc(a.by) + "</td></tr>"; }) +
+        "<h3>" + T("History|చరిత్ర") + "</h3>" + rows([T("When|ఎప్పుడు"), T("Change|మార్పు"), T("From|నుంచి"), T("To|కి")], r.events, function (v) { return "<tr><td>" + when(v.at) + "</td><td>" + esc(v.kind) + "</td><td>" + esc(v.from) + "</td><td>" + esc(v.to) + "</td></tr>"; }) +
+        "</div>";
+      $("backBtn").onclick = function () { show("churches"); };
+      B.querySelectorAll("[data-a]").forEach(function (b) { b.onclick = function () { action(c, s, b.dataset.a); }; });
+    }).catch(failed);
+  }
+
+  // ---------- changes: every one asks why
+  function ask(title, html, run) {
+    $("mTitle").textContent = title; $("mBody").innerHTML = html || ""; $("mReason").value = ""; $("mErr").textContent = "";
+    $("modal").style.display = "flex"; $("mReason").focus();
+    $("mNo").onclick = function () { $("modal").style.display = "none"; };
+    $("mYes").onclick = function () {
+      var why = $("mReason").value.trim();
+      if (why.length < 3) { $("mErr").textContent = T("Write why (at least 3 letters)|ఎందుకో రాయండి (కనీసం 3 అక్షరాలు)"); return; }
+      var x = run(); if (!x) return;
+      $("mYes").disabled = true;
+      api({ action: "act", church: x.church, act: x.act, args: x.args, reason: why }).then(function () {
+        $("mYes").disabled = false; $("modal").style.display = "none"; toast(T("Saved|సేవ్ అయింది")); church(x.church);
+      }).catch(function (e) { $("mYes").disabled = false; $("mErr").textContent = (e && e.message) || "error"; });
+    };
+  }
+  function action(c, s, a) {
+    var name = esc(c.name);
+    if (a === "extend7" || a === "extend30") { var d = a === "extend7" ? 7 : 30;
+      ask("+" + d + " " + T("days|రోజులు") + " · " + c.name, "<p>" + (s.status === "TRIAL" ? T("Adds to the trial.|ట్రయల్‌కి కలుస్తుంది.") : T("Adds to the plan end date.|ప్లాన్ ముగింపు తేదీకి కలుస్తుంది.")) + "</p>",
+        function () { return { church: c.id, act: "extend_days", args: { days: d } }; }); }
+    else if (a === "extend") ask(T("Add days|రోజులు జోడించు") + " · " + c.name, '<p><input id="xDays" type="number" min="1" max="366" value="14"> ' + T("days|రోజులు") + "</p>",
+        function () { var d = parseInt($("xDays").value, 10); if (!(d >= 1 && d <= 366)) { $("mErr").textContent = "1–366"; return null; } return { church: c.id, act: "extend_days", args: { days: d } }; });
+    else if (a === "plan") ask(T("Set plan|ప్లాన్ మార్చు") + " · " + c.name,
+        '<p><select id="xPlan"><option>STARTER</option><option>PLUS</option><option selected>PRO</option><option>ENTERPRISE</option></select> ' +
+        '<input id="xPD" type="number" min="1" max="731" value="30"> ' + T("days from today|ఈరోజు నుంచి రోజులు") + '</p><p class="muted">' + T("Starter has no end date.|Starter కి ముగింపు తేదీ ఉండదు.") + "</p>",
+        function () { var p = $("xPlan").value, d = parseInt($("xPD").value, 10); if (p !== "STARTER" && !(d >= 1 && d <= 731)) { $("mErr").textContent = "1–731"; return null; } return { church: c.id, act: "set_plan", args: { plan: p, days: d } }; });
+    else if (a === "kill") ask(T("Suspend|ఆపు") + " · " + c.name, '<p class="err">' + T("Paid features stop at the tablet's next check. A live stream is never cut.|తర్వాతి చెక్‌లో పెయిడ్ ఫీచర్లు ఆగుతాయి. నడుస్తున్న లైవ్ ఎప్పుడూ కట్ అవ్వదు.") + "</p>",
+        function () { return { church: c.id, act: "kill", args: { on: true } }; });
+    else if (a === "unkill") ask(T("Reopen|మళ్ళీ తెరువు") + " · " + c.name, "", function () { return { church: c.id, act: "kill", args: { on: false } }; });
+    else if (a === "director") ask(T("Release Director tablet|డైరెక్టర్ టాబ్లెట్ విడుదల") + " · " + c.name,
+        "<p>" + T("The next tablet that opens the Director becomes the Director, without counting as a move.|తర్వాత డైరెక్టర్ తెరిచే టాబ్లెట్ డైరెక్టర్ అవుతుంది, అది మార్పుగా లెక్కకి రాదు.") + "</p>",
+        function () { return { church: c.id, act: "reset_director", args: {} }; });
+    void name;
+  }
+
+  function payments(B) {
+    B.innerHTML = '<div class="card"><div class="row"><select id="pf"><option value="all">' + T("All|అన్నీ") + '</option><option value="captured">' + T("Paid|చెల్లించినవి") +
+      '</option><option value="failed">' + T("Failed|ఫెయిల్") + '</option><option value="created">' + T("Started, not paid|మొదలై చెల్లించనివి") +
+      '</option><option value="refunded">' + T("Refunded|రీఫండ్") + '</option><option value="review">' + T("To review|రివ్యూ") + '</option></select></div><div id="plist"></div></div>';
+    var go = function () { api({ action: "payments", filter: $("pf").value, lim: 100 }).then(function (r) {
+      var ps = r.payments || [];
+      $("plist").innerHTML = !ps.length ? '<p class="muted">—</p>' : "<table><tr><th>" + [T("Date|తేదీ"), T("Church|చర్చి"), T("Item|ఐటమ్"), T("Amount|మొత్తం"), T("Status|స్థితి"), T("Invoice|ఇన్‌వాయిస్"), T("Order|ఆర్డర్")].join("</th><th>") + "</th></tr>" +
+        ps.map(function (p) { return '<tr class="click" data-id="' + esc(p.church_id) + '"><td>' + when(p.created_at) + "</td><td>" + esc(p.church) + "<br><span class='mono muted'>" + esc(p.code) + "</span></td><td>" + esc(p.item) + " / " + esc(p.interval) +
+          "</td><td>" + money(p.amount_minor, p.currency) + "</td><td>" + pill(p.status) + (p.verification === "NEEDS_MANUAL_REVIEW" && p.status === "captured" ? " " + pill("REVIEW") : "") + (p.failure ? "<br><span class=muted>" + esc(p.failure) + "</span>" : "") +
+          "</td><td>" + esc(p.invoice) + (p.invoice ? "<br><span class=muted>" + (p.emailed_at ? "✉ " + day(p.emailed_at) : esc(p.email_error || T("not e-mailed|మెయిల్ కాలేదు"))) + "</span>" : "") + "</td><td class=mono>" + esc(p.order) + "</td></tr>"; }).join("") + "</table>";
+      $("plist").querySelectorAll("tr.click").forEach(function (tr) { tr.onclick = function () { church(tr.dataset.id); }; });
+    }).catch(failed); };
+    $("pf").onchange = go; go();
+  }
+
+  function audit(B) {
+    api({ action: "audit", lim: 200 }).then(function (r) {
+      var a = r.audit || [];
+      B.innerHTML = '<div class="card"><h2>' + T("Admin log|అడ్మిన్ లాగ్") + "</h2>" + (!a.length ? '<p class="muted">—</p>' : "<table><tr><th>" + [T("When|ఎప్పుడు"), T("By|ఎవరు"), T("Church|చర్చి"), T("What|ఏమిటి"), T("Why|ఎందుకు")].join("</th><th>") + "</th></tr>" +
+        a.map(function (x) { return "<tr><td>" + when(x.at) + "</td><td>" + esc(x.by || "workflow") + "</td><td>" + esc(x.church) + "</td><td>" + esc(x.action) + " <span class=mono>" + esc(JSON.stringify(x.args || {})) + "</span></td><td>" + esc(x.notes) + "</td></tr>"; }).join("") + "</table>") + "</div>";
+    }).catch(failed);
+  }
+
+  function settings(B) {
+    api({ action: "settings" }).then(function (r) {
+      B.innerHTML = '<div class="card"><h2>' + T("Settings|సెట్టింగ్స్") + '</h2><p class="muted">' + T("Read only in this version.|ఈ వెర్షన్‌లో చూడడం మాత్రమే.") + "</p><table><tr><th>Key</th><th>Value</th><th></th></tr>" +
+        (r.settings || []).map(function (s) { var v = JSON.stringify(s.value); if (s.key === "otp_test_numbers") v = String(Object.keys(s.value || {}).length) + " numbers";
+          return "<tr><td class=mono>" + esc(s.key) + "</td><td class=mono>" + esc(v.length > 120 ? v.slice(0, 120) + "…" : v) + "</td><td class=muted>" + esc(s.description) + "</td></tr>"; }).join("") + "</table></div>";
+    }).catch(failed);
+  }
+
+  paint();
+  back().then(start);
+})();
+</script>
+</body>
+</html>
