@@ -8,7 +8,7 @@
   };
   let saved = null;
   try { saved = localStorage.getItem('gc-lang'); } catch (e) {}
-  setLang(saved || ((navigator.language || '').toLowerCase().startsWith('te') ? 'te' : 'en'));
+  setLang(saved || root.dataset.default || ((navigator.language || '').toLowerCase().startsWith('te') ? 'te' : 'en'));
   document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l)));
 
   // mobile menu
