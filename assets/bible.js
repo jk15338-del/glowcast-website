@@ -56,6 +56,36 @@
     document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => setEn(b.dataset.en)));
   }
 
+  // ---------- reading settings: Telugu font and text size ----------
+  const FONTS = { noto: ['Noto Sans Telugu', ''], serif: ['Noto Serif Telugu', 'Noto+Serif+Telugu:wght@400;600;700'], mandali: ['Mandali', 'Mandali'], hind: ['Hind Guntur', 'Hind+Guntur:wght@400;600'], suranna: ['Suranna', 'Suranna'] };
+  const html = document.documentElement;
+  const loadFont = (k) => {
+    const q = (FONTS[k] || [])[1]; if (!q || document.querySelector('link[data-f="' + k + '"]')) return;
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.f = k;
+    l.href = 'https://fonts.googleapis.com/css2?family=' + q + '&display=swap'; document.head.appendChild(l);
+  };
+  const curFont = () => (FONTS[get('gc-bible-font')] ? get('gc-bible-font') : 'noto');
+  const setFont = (k) => {
+    loadFont(k); put('gc-bible-font', k); html.style.setProperty('--tefont', '"' + FONTS[k][0] + '"');
+    document.querySelectorAll('.fonts button').forEach((b) => b.classList.toggle('on', b.dataset.font === k));
+  };
+  let scale = parseFloat(get('gc-bible-size')) || 1;
+  const setSize = (z) => {
+    scale = Math.min(1.6, Math.max(0.8, Math.round(z * 10) / 10)); put('gc-bible-size', scale);
+    html.style.setProperty('--tescale', scale); const o = $('#rs-size'); if (o) o.textContent = Math.round(scale * 100) + '%';
+  };
+  const aa = $('#aa'), rs = $('#rs');
+  if (aa && rs) {
+    document.querySelectorAll('.fonts button').forEach((b) => b.classList.toggle('on', b.dataset.font === curFont()));
+    setSize(scale);
+    aa.addEventListener('click', () => {
+      const open = rs.hidden; rs.hidden = !open; aa.setAttribute('aria-expanded', open);
+      if (open) Object.keys(FONTS).forEach(loadFont);           // so each button shows its own font
+    });
+    document.querySelectorAll('.fonts button').forEach((b) => b.addEventListener('click', () => setFont(b.dataset.font)));
+    document.querySelectorAll('.sizes button').forEach((b) => b.addEventListener('click', () => setSize(scale + 0.1 * +b.dataset.size)));
+  }
+
   // ---------- verse picture (1080×1080 PNG) ----------
   const wrapLines = (ctx, text, maxW) => {
     const words = text.split(/\s+/), lines = []; let line = '';
@@ -70,7 +100,8 @@
   const picture = async (text, ref) => {
     const S = 1080, c = document.createElement('canvas'); c.width = S; c.height = S;
     const x = c.getContext('2d');
-    try { await Promise.all([document.fonts.load('600 60px "Noto Sans Telugu"'), document.fonts.load('800 40px "Plus Jakarta Sans"')]); } catch (e) {}
+    const fam = '"' + FONTS[curFont()][0] + '", "Noto Sans Telugu"';
+    try { await Promise.all([document.fonts.load('600 60px ' + fam), document.fonts.load('700 44px "Noto Sans Telugu"')]); } catch (e) {}
     const g = x.createRadialGradient(S / 2, 0, 80, S / 2, S * 0.45, S);
     g.addColorStop(0, '#c21a3c'); g.addColorStop(0.5, '#a3122f'); g.addColorStop(1, '#5e0819');
     x.fillStyle = g; x.fillRect(0, 0, S, S);
@@ -78,7 +109,7 @@
     x.fillStyle = '#ffc53d'; x.font = '800 150px Georgia, serif'; x.textAlign = 'center'; x.fillText('“', S / 2, 230);
     x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
     let size = 64, lines, lh;
-    do { x.font = `600 ${size}px "Noto Sans Telugu", sans-serif`; lines = wrapLines(x, text, S - 200); lh = size * 1.6; size -= 3; }
+    do { x.font = `600 ${size}px ${fam}, sans-serif`; lines = wrapLines(x, text, S - 200); lh = size * 1.6; size -= 3; }
     while (lines.length * lh > 560 && size > 26);
     let y = 300 + (560 - lines.length * lh) / 2 + lh * 0.8;
     lines.forEach((l) => { x.fillText(l, S / 2, y); y += lh; });
