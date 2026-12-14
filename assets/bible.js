@@ -184,8 +184,37 @@
         const p = document.createElement('p'); p.textContent = say('Related verses', 'అనుబంధ వచనాలు'); box.appendChild(p);
         refs.forEach(([t, u]) => { const a = document.createElement('a'); a.href = u; a.textContent = t; box.appendChild(a); });
       }
+      showWords(label);
       sheet.classList.add('open');
       history.replaceState(null, '', '#' + row.id);
+    };
+    // Hebrew / Greek words of the verse (glowcast.in/bible-study data, loaded once per chapter)
+    let wordsData = null;
+    const showWords = (label) => {
+      const box = $('#sh-ow'); if (!box) return;
+      box.innerHTML = '';
+      const paint = () => {
+        const nums = label.split('-').map(Number), list = [];
+        for (let n = nums[0]; n <= (nums[1] || nums[0]); n++) (wordsData[n] || []).forEach((w) => list.push(w));
+        if (!list.length) return;
+        const p = document.createElement('p'); p.textContent = say('Original words (Hebrew / Greek)', 'మూల పదాలు (హీబ్రూ / గ్రీకు)'); box.appendChild(p);
+        const wrapEl = document.createElement('div'); wrapEl.className = 'ow';
+        list.forEach(([o, tr, m, page]) => {
+          const el = document.createElement(page ? 'a' : 'span');
+          if (page) el.href = '/bible-study/words/' + page;
+          const og = document.createElement('span'); og.className = 'orig' + (/[\u0590-\u05FF]/.test(o) ? ' he' : ''); og.textContent = o;
+          const t = document.createElement('small'); t.textContent = tr;
+          const b = document.createElement('b'); b.textContent = m;
+          el.append(og, t, b); wrapEl.appendChild(el);
+        });
+        box.appendChild(wrapEl);
+        const a = document.createElement('a'); a.href = verses.dataset.path.replace('/bible/', '/bible-study/');
+        a.textContent = say('Study notes for this chapter →', 'ఈ అధ్యాయం అధ్యయన గమనికలు →'); a.style.cssText = 'display:inline-block;margin-top:10px;font-weight:600';
+        box.appendChild(a);
+      };
+      if (wordsData) return paint();
+      fetch(verses.dataset.path.replace('/bible/', '/bible-study/data/') + '.json').then((r) => (r.ok ? r.json() : {}))
+        .then((d) => { wordsData = d; paint(); }).catch(() => {});
     };
     verses.addEventListener('click', (e) => {
       if (e.target.closest('a') && !e.target.closest('a.n')) return;
@@ -196,4 +225,10 @@
     $('#sh-x').addEventListener('click', close);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); if (dlg) dlg.classList.remove('open'); } });
   }
+
+  // place pages: load the map only when asked (keeps pages light)
+  document.querySelectorAll('.js-map').forEach((b) => b.addEventListener('click', () => {
+    const box = b.closest('.map'); const f = document.createElement('iframe');
+    f.src = box.dataset.src; f.title = 'Map'; f.loading = 'lazy'; box.replaceChildren(f);
+  }));
 }
